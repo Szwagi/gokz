@@ -1,5 +1,7 @@
 #include <sourcemod>
 
+#include <geoip>
+
 #include <cstrike>
 #include <sdktools>
 
@@ -39,6 +41,8 @@ bool gB_PBExistsCache[MAXPLAYERS + 1][GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COU
 float gF_PBTimesCache[MAXPLAYERS + 1][GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COUNT];
 bool gB_PBMissed[MAXPLAYERS + 1][TIMETYPE_COUNT];
 char gC_BeatRecordSound[256];
+bool gB_ClientSetUp[MAXPLAYERS + 1];
+bool gB_Cheater[MAXPLAYERS + 1];
 
 
 #include "gokz-localranks/api.sp"
@@ -64,6 +68,8 @@ char gC_BeatRecordSound[256];
 #include "gokz-localranks/db/display_js.sp"
 
 #include "gokz-localranks/db/save_time.sp"
+#include "gokz-localranks/db/setup_client.sp"
+#include "gokz-localranks/db/set_cheater.sp"
 
 
 
@@ -102,6 +108,15 @@ public void OnAllPluginsLoaded()
 		GOKZ_DB_OnMapSetup(GOKZ_DB_GetCurrentMapID());
 	}
 	
+	char auth[32];
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (IsClientAuthorized(client) && GetClientAuthId(client, AuthId_Engine, auth, sizeof(auth)))
+		{
+			OnClientAuthorized(client, auth);
+		}
+	}
+
 	for (int i = 1; i <= MaxClients; i++)
 	{
 		if (GOKZ_DB_IsClientSetUp(i))
@@ -124,6 +139,16 @@ public void OnLibraryRemoved(const char[] name)
 
 
 // =====[ CLIENT EVENTS ]=====
+
+public void OnClientDisconnect(int client)
+{
+	gB_ClientSetUp[client] = false;
+}
+
+public void OnClientAuthorized(int client, const char[] auth)
+{
+	DB_SetupClient(client);
+}
 
 public Action OnPlayerRunCmd(int client, int &buttons, int &impulse, float vel[3], float angles[3], int &weapon, int &subtype, int &cmdnum, int &tickcount, int &seed, int mouse[2])
 {

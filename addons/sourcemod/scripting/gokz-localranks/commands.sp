@@ -35,6 +35,8 @@ void RegisterCommands()
 
 	RegAdminCmd("sm_updatemappool", CommandUpdateMapPool, ADMFLAG_ROOT, "[KZ] Update the ranked map pool with the list of maps in cfg/sourcemod/gokz/gokz-localranks-mappool.cfg.");
 	RegAdminCmd("sm_deletetime", CommandDeleteTime, ADMFLAG_ROOT, "[KZ] Remove a time by it's id. Usage: !deletetime <id>");
+	RegAdminCmd("sm_setcheater", CommandSetCheater, ADMFLAG_ROOT, "[KZ] Set a SteamID as a cheater. Usage: !setcheater <STEAM_1:X:X>");
+	RegAdminCmd("sm_setnotcheater", CommandSetNotCheater, ADMFLAG_ROOT, "[KZ] Set a SteamID as not a cheater. Usage: !setnotcheater <STEAM_1:X:X>");
 }
 
 public Action CommandTop(int client, int args)
@@ -503,6 +505,51 @@ public Action CommandDeleteTime(int client, int args)
 
 	DB_DeleteTime(client, timeID);
 
+	return Plugin_Handled;
+}
+
+public Action CommandSetCheater(int client, int args)
+{
+	if (args == 0)
+	{
+		GOKZ_PrintToChat(client, true, "%t", "No SteamID specified");
+		return Plugin_Handled;
+	}
+	
+	char steamID2[64];
+	GetCmdArgString(steamID2, sizeof(steamID2));
+	int steamAccountID = Steam2ToSteamAccountID(steamID2);
+	if (steamAccountID == -1)
+	{
+		GOKZ_PrintToChat(client, true, "%t", "Invalid SteamID");
+	}
+	else
+	{
+		DB_SetCheaterSteamID(client, steamAccountID, true);
+	}
+	
+	return Plugin_Handled;
+}
+
+public Action CommandSetNotCheater(int client, int args)
+{
+	if (args == 0)
+	{
+		GOKZ_PrintToChat(client, true, "%t", "No SteamID specified");
+	}
+	
+	char steamID2[64];
+	GetCmdArgString(steamID2, sizeof(steamID2));
+	int steamAccountID = Steam2ToSteamAccountID(steamID2);
+	if (steamAccountID == -1)
+	{
+		GOKZ_PrintToChat(client, true, "%t", "Invalid SteamID");
+	}
+	else
+	{
+		DB_SetCheaterSteamID(client, steamAccountID, false);
+	}
+	
 	return Plugin_Handled;
 }
 

@@ -1,6 +1,6 @@
 #include <sourcemod>
 
-#include <geoip>
+//#include <geoip>
 
 #include <gokz/core>
 #include <gokz/localdb>
@@ -25,9 +25,7 @@ public Plugin myinfo =
 
 Database gH_DB = null;
 DatabaseType g_DBType = DatabaseType_None;
-bool gB_ClientSetUp[MAXPLAYERS + 1];
 bool gB_ClientPostAdminChecked[MAXPLAYERS + 1];
-bool gB_Cheater[MAXPLAYERS + 1];
 int gI_PBJSCache[MAXPLAYERS + 1][MODE_COUNT][JUMPTYPE_COUNT][JUMPSTATDB_CACHE_COUNT];
 bool gB_MapSetUp;
 int gI_DBCurrentMapID;
@@ -41,8 +39,6 @@ int gI_DBCurrentMapID;
 #include "gokz-localdb/db/cache_js.sp"
 #include "gokz-localdb/db/create_tables.sp"
 #include "gokz-localdb/db/save_js.sp"
-#include "gokz-localdb/db/set_cheater.sp"
-#include "gokz-localdb/db/setup_client.sp"
 #include "gokz-localdb/db/setup_database.sp"
 #include "gokz-localdb/db/setup_map.sp"
 #include "gokz-localdb/db/setup_map_courses.sp"
@@ -66,18 +62,6 @@ public void OnPluginStart()
 	CreateGlobalForwards();
 	RegisterCommands();
 	DB_SetupDatabase();
-}
-
-public void OnAllPluginsLoaded()
-{
-	char auth[32];
-	for (int client = 1; client <= MaxClients; client++)
-	{
-		if (IsClientAuthorized(client) && GetClientAuthId(client, AuthId_Engine, auth, sizeof(auth)))
-		{
-			OnClientAuthorized(client, auth);
-		}
-	}
 }
 
 
@@ -109,11 +93,6 @@ public void OnMapEnd()
 	gB_MapSetUp = false;
 }
 
-public void OnClientAuthorized(int client, const char[] auth)
-{
-	DB_SetupClient(client);
-}
-
 public void OnClientPostAdminCheck(int client)
 {
 	// We need this after OnClientPutInServer cause that's where the VBs get reset
@@ -140,7 +119,6 @@ public void GOKZ_OnOptionsLoaded(int client)
 
 public void OnClientDisconnect(int client)
 {
-	gB_ClientSetUp[client] = false;
 	gB_ClientPostAdminChecked[client] = false;
 }
 

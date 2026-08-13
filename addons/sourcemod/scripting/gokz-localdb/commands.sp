@@ -5,8 +5,6 @@ void RegisterCommands()
 	RegConsoleCmd("sm_loadtimersetup", Command_LoadTimerSetup, "[KZ] Load the saved timer setup (virtual buttons and start position).");
 	RegConsoleCmd("sm_lts", Command_LoadTimerSetup, "[KZ] Load the saved timer setup (virtual buttons and start position).");
 	
-	RegAdminCmd("sm_setcheater", CommandSetCheater, ADMFLAG_ROOT, "[KZ] Set a SteamID as a cheater. Usage: !setcheater <STEAM_1:X:X>");
-	RegAdminCmd("sm_setnotcheater", CommandSetNotCheater, ADMFLAG_ROOT, "[KZ] Set a SteamID as not a cheater. Usage: !setnotcheater <STEAM_1:X:X>");
 	RegAdminCmd("sm_deletebestjump", CommandDeleteBestJump, ADMFLAG_ROOT, "[KZ] Remove the top jumpstat of a SteamID. Usage: !deletebestjump <STEAM_1:X:X> <mode> <jump type> <block?>");
 	RegAdminCmd("sm_deletealljumps", CommandDeleteAllJumps, ADMFLAG_ROOT, "[KZ] Remove all jumpstats of a SteamID. Usage: !deletealljumps <STEAM_1:X:X>");
 	RegAdminCmd("sm_deletejump", CommandDeleteJump, ADMFLAG_ROOT, "[KZ] Remove a jumpstat by it's id. Usage: !deletejump <id>");
@@ -21,51 +19,6 @@ public Action Command_SaveTimerSetup(int client, int args)
 public Action Command_LoadTimerSetup(int client, int args)
 {
 	DB_LoadTimerSetup(client, true);
-	return Plugin_Handled;
-}
-
-public Action CommandSetCheater(int client, int args)
-{
-	if (args == 0)
-	{
-		GOKZ_PrintToChat(client, true, "%t", "No SteamID specified");
-		return Plugin_Handled;
-	}
-	
-	char steamID2[64];
-	GetCmdArgString(steamID2, sizeof(steamID2));
-	int steamAccountID = Steam2ToSteamAccountID(steamID2);
-	if (steamAccountID == -1)
-	{
-		GOKZ_PrintToChat(client, true, "%t", "Invalid SteamID");
-	}
-	else
-	{
-		DB_SetCheaterSteamID(client, steamAccountID, true);
-	}
-	
-	return Plugin_Handled;
-}
-
-public Action CommandSetNotCheater(int client, int args)
-{
-	if (args == 0)
-	{
-		GOKZ_PrintToChat(client, true, "%t", "No SteamID specified");
-	}
-	
-	char steamID2[64];
-	GetCmdArgString(steamID2, sizeof(steamID2));
-	int steamAccountID = Steam2ToSteamAccountID(steamID2);
-	if (steamAccountID == -1)
-	{
-		GOKZ_PrintToChat(client, true, "%t", "Invalid SteamID");
-	}
-	else
-	{
-		DB_SetCheaterSteamID(client, steamAccountID, false);
-	}
-	
 	return Plugin_Handled;
 }
 

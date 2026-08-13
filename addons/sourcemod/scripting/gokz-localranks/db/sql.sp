@@ -62,6 +62,32 @@ SELECT SteamID32, Alias \
     ORDER BY (LOWER(Alias)='%s') DESC, LastPlayed DESC \
     LIMIT 1";
 
+char sqlite_players_insert[] = "\
+INSERT OR IGNORE INTO Players (Alias, Country, IP, SteamID32, LastPlayed) \
+    VALUES ('%s', '%s', '%s', %d, CURRENT_TIMESTAMP)";
+
+char sqlite_players_update[] = "\
+UPDATE OR IGNORE Players \
+    SET Alias='%s', Country='%s', IP='%s', LastPlayed=CURRENT_TIMESTAMP \
+    WHERE SteamID32=%d";
+
+char mysql_players_upsert[] = "\
+INSERT INTO Players (Alias, Country, IP, SteamID32, LastPlayed) \
+    VALUES ('%s', '%s', '%s', %d, CURRENT_TIMESTAMP) \
+    ON DUPLICATE KEY UPDATE \
+    SteamID32=VALUES(SteamID32), Alias=VALUES(Alias), Country=VALUES(Country), \
+    IP=VALUES(IP), LastPlayed=VALUES(LastPlayed)";
+
+char sql_players_set_cheater[] = "\
+UPDATE Players \
+    SET Cheater=%d \
+    WHERE SteamID32=%d";
+
+char sql_players_get_cheater[] = "\
+SELECT Cheater \
+    FROM Players \
+    WHERE SteamID32=%d";
+
 
 
 // =====[ MAPCOURSES ]=====

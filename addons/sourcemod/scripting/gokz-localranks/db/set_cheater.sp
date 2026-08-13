@@ -6,6 +6,7 @@
 
 void DB_SetCheater(int cheaterClient, bool cheater)
 {
+	// TODO(Szwagi): This seems stupid, investigate
 	if (gB_Cheater[cheaterClient] == cheater)
 	{
 		return;
