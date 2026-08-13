@@ -409,3 +409,49 @@ SELECT c.JumpID, c.JumpType, c.Block, c.Distance, c.Strafes, c.Sync, c.Pre, c.Ma
     ) b ON b.JumpType=c.JumpType AND b.Block=c.Block AND b.Distance=c.Distance \
     WHERE b.SteamID32=c.SteamID32 AND b.Mode=c.Mode AND c.IsBlockJump \
     ORDER BY c.JumpType";
+
+
+
+// =====[ TIMES ]=====
+
+char sqlite_times_create[] = "\
+CREATE TABLE IF NOT EXISTS Times ( \
+    TimeID INTEGER NOT NULL, \
+    SteamID32 INTEGER NOT NULL, \
+    MapCourseID INTEGER NOT NULL, \
+    Mode INTEGER NOT NULL, \
+    Style INTEGER NOT NULL, \
+    RunTime INTEGER NOT NULL, \
+    Teleports INTEGER NOT NULL, \
+    Created INTEGER NOT NULL DEFAULT CURRENT_TIMESTAMP, \
+    CONSTRAINT PK_Times PRIMARY KEY (TimeID), \
+    CONSTRAINT FK_Times_SteamID32 FOREIGN KEY (SteamID32) REFERENCES Players(SteamID32) \
+    ON UPDATE CASCADE ON DELETE CASCADE, CONSTRAINT FK_Times_MapCourseID \
+    FOREIGN KEY (MapCourseID) REFERENCES MapCourses(MapCourseID) \
+    ON UPDATE CASCADE ON DELETE CASCADE)";
+
+char mysql_times_create[] = "\
+CREATE TABLE IF NOT EXISTS Times ( \
+    TimeID INTEGER UNSIGNED NOT NULL AUTO_INCREMENT, \
+    SteamID32 INTEGER UNSIGNED NOT NULL, \
+    MapCourseID INTEGER UNSIGNED NOT NULL, \
+    Mode TINYINT UNSIGNED NOT NULL, \
+    Style TINYINT UNSIGNED NOT NULL, \
+    RunTime INTEGER UNSIGNED NOT NULL, \
+    Teleports SMALLINT UNSIGNED NOT NULL, \
+    Created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, \
+    CONSTRAINT PK_Times PRIMARY KEY (TimeID), \
+    CONSTRAINT FK_Times_SteamID32 FOREIGN KEY (SteamID32) REFERENCES Players(SteamID32) \
+    ON UPDATE CASCADE ON DELETE CASCADE, \
+    CONSTRAINT FK_Times_MapCourseID FOREIGN KEY (MapCourseID) REFERENCES MapCourses(MapCourseID) \
+    ON UPDATE CASCADE ON DELETE CASCADE)";
+
+char sql_times_insert[] = "\
+INSERT INTO Times (SteamID32, MapCourseID, Mode, Style, RunTime, Teleports) \
+    SELECT %d, MapCourseID, %d, %d, %d, %d \
+    FROM MapCourses \
+    WHERE MapID=%d AND Course=%d";
+
+char sql_times_delete[] = "\
+DELETE FROM Times \
+    WHERE TimeID=%d";

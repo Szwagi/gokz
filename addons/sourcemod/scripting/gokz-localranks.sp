@@ -63,6 +63,8 @@ char gC_BeatRecordSound[256];
 #include "gokz-localranks/db/update_ranked_map_pool.sp"
 #include "gokz-localranks/db/display_js.sp"
 
+#include "gokz-localranks/db/save_time.sp"
+
 
 
 // =====[ PLUGIN EVENTS ]=====
@@ -250,3 +252,10 @@ public Action GOKZ_OnTimerEndMessage(int client, int course, float time, int tel
 	// Block timer end messages from GOKZ Core - this plugin handles them
 	return Plugin_Stop;
 } 
+
+public void GOKZ_OnTimerEnd_Post(int client, int course, float time, int teleportsUsed)
+{
+	int mode = GOKZ_GetCoreOption(client, Option_Mode);
+	int style = GOKZ_GetCoreOption(client, Option_Style);
+	DB_SaveTime(client, course, mode, style, time, teleportsUsed);
+}

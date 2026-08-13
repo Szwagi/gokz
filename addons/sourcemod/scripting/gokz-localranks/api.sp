@@ -2,6 +2,7 @@ static GlobalForward H_OnTimeProcessed;
 static GlobalForward H_OnNewRecord;
 static GlobalForward H_OnRecordMissed;
 static GlobalForward H_OnPBMissed;
+static GlobalForward H_OnTimeInserted;
 
 
 
@@ -13,6 +14,7 @@ void CreateGlobalForwards()
 	H_OnNewRecord = new GlobalForward("GOKZ_LR_OnNewRecord", ET_Ignore, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Float, Param_Cell, Param_Float, Param_Cell);
 	H_OnRecordMissed = new GlobalForward("GOKZ_LR_OnRecordMissed", ET_Ignore, Param_Cell, Param_Float, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
 	H_OnPBMissed = new GlobalForward("GOKZ_LR_OnPBMissed", ET_Ignore, Param_Cell, Param_Float, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
+	H_OnTimeInserted = new GlobalForward("GOKZ_DB_OnTimeInserted", ET_Ignore, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
 }
 
 void Call_OnTimeProcessed(
@@ -89,6 +91,20 @@ void Call_OnPBMissed(int client, float pbTime, int course, int mode, int style, 
 	Call_PushCell(mode);
 	Call_PushCell(style);
 	Call_PushCell(recordType);
+	Call_Finish();
+}
+
+void Call_OnTimeInserted(int client, int steamID, int mapID, int course, int mode, int style, int runTimeMS, int teleportsUsed)
+{
+	Call_StartForward(H_OnTimeInserted);
+	Call_PushCell(client);
+	Call_PushCell(steamID);
+	Call_PushCell(mapID);
+	Call_PushCell(course);
+	Call_PushCell(mode);
+	Call_PushCell(style);
+	Call_PushCell(runTimeMS);
+	Call_PushCell(teleportsUsed);
 	Call_Finish();
 }
 

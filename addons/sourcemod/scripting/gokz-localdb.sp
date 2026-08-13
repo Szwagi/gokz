@@ -41,7 +41,6 @@ int gI_DBCurrentMapID;
 #include "gokz-localdb/db/cache_js.sp"
 #include "gokz-localdb/db/create_tables.sp"
 #include "gokz-localdb/db/save_js.sp"
-#include "gokz-localdb/db/save_time.sp"
 #include "gokz-localdb/db/set_cheater.sp"
 #include "gokz-localdb/db/setup_client.sp"
 #include "gokz-localdb/db/setup_database.sp"
@@ -157,13 +156,6 @@ public void GOKZ_OnOptionsMenuReady(TopMenu topMenu)
 {
 	OnOptionsMenuReady_Options();
 	OnOptionsMenuReady_OptionsMenu(topMenu);
-}
-
-public void GOKZ_OnTimerEnd_Post(int client, int course, float time, int teleportsUsed)
-{
-	int mode = GOKZ_GetCoreOption(client, Option_Mode);
-	int style = GOKZ_GetCoreOption(client, Option_Style);
-	DB_SaveTime(client, course, mode, style, time, teleportsUsed);
 }
 
 public void GOKZ_JS_OnLanding(Jump jump)
