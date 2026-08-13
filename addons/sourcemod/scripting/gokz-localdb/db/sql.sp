@@ -4,32 +4,6 @@
 
 
 
-// =====[ PLAYERS ]=====
-
-char sqlite_players_create[] = "\
-CREATE TABLE IF NOT EXISTS Players ( \
-    SteamID32 INTEGER NOT NULL, \
-    Alias TEXT, \
-    Country TEXT, \
-    IP TEXT, \
-    Cheater INTEGER NOT NULL DEFAULT '0', \
-    LastPlayed TIMESTAMP NULL DEFAULT NULL, \
-    Created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, \
-    CONSTRAINT PK_Player PRIMARY KEY (SteamID32))";
-
-char mysql_players_create[] = "\
-CREATE TABLE IF NOT EXISTS Players ( \
-    SteamID32 INTEGER UNSIGNED NOT NULL, \
-    Alias VARCHAR(32), \
-    Country VARCHAR(45), \
-    IP VARCHAR(15), \
-    Cheater TINYINT UNSIGNED NOT NULL DEFAULT '0', \
-    LastPlayed TIMESTAMP NULL DEFAULT NULL, \
-    Created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, \
-    CONSTRAINT PK_Player PRIMARY KEY (SteamID32))";
-
-
-
 // =====[ MAPS ]=====
 
 char sqlite_maps_create[] = "\

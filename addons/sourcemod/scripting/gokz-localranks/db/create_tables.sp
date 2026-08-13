@@ -13,12 +13,14 @@ void DB_CreateTables()
 	{
 		case DatabaseType_SQLite:
 		{
+			txn.AddQuery(sqlite_players_create);
 			txn.AddQuery(sqlite_times_create);
 
 			txn.AddQuery(sqlite_maps_alter1);
 		}
 		case DatabaseType_MySQL:
 		{
+			txn.AddQuery(mysql_players_create);
 			txn.AddQuery(mysql_times_create);
 
 			txn.AddQuery(mysql_maps_alter1);

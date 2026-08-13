@@ -12,7 +12,6 @@ void DB_CreateTables()
 	{
 		case DatabaseType_SQLite:
 		{
-			txn.AddQuery(sqlite_players_create);
 			txn.AddQuery(sqlite_maps_create);
 			txn.AddQuery(sqlite_mapcourses_create);
 			txn.AddQuery(sqlite_jumpstats_create);
@@ -21,7 +20,6 @@ void DB_CreateTables()
 		}
 		case DatabaseType_MySQL:
 		{
-			txn.AddQuery(mysql_players_create);
 			txn.AddQuery(mysql_maps_create);
 			txn.AddQuery(mysql_mapcourses_create);
 			txn.AddQuery(mysql_jumpstats_create);
