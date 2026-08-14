@@ -15,6 +15,7 @@ void DB_CreateTables()
 		{
 			txn.AddQuery(sqlite_players_create);
 			txn.AddQuery(sqlite_times_create);
+			txn.AddQuery(sqlite_jumpstats_create);
 
 			txn.AddQuery(sqlite_maps_alter1);
 		}
@@ -22,6 +23,7 @@ void DB_CreateTables()
 		{
 			txn.AddQuery(mysql_players_create);
 			txn.AddQuery(mysql_times_create);
+			txn.AddQuery(mysql_jumpstats_create);
 
 			txn.AddQuery(mysql_maps_alter1);
 		}

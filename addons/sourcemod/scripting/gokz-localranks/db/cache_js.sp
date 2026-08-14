@@ -12,10 +12,10 @@ void DB_CacheJSPBs(int client, int steamID)
 	
 	Transaction txn = SQL_CreateTransaction();
 	
-	FormatEx(query, sizeof(query), sql_jumpstats_getpbs, steamID);
+	FormatEx(query, sizeof(query), sql_jumpstats_getpbs_cache, steamID);
 	txn.AddQuery(query);
 	
-	FormatEx(query, sizeof(query), sql_jumpstats_getblockpbs, steamID, steamID);
+	FormatEx(query, sizeof(query), sql_jumpstats_getblockpbs_cache, steamID, steamID);
 	txn.AddQuery(query);
 	
 	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_CacheJSPBs, DB_TxnFailure_Generic, GetClientUserId(client), DBPrio_High);

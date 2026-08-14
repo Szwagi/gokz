@@ -166,7 +166,7 @@ public void DB_TxnSuccess_SaveJSRecord(Handle db, DataPack data, int numQueries,
 	if (block == 0)
 	{
 		gI_PBJSCache[client][mode][jumpType][JumpstatDB_Cache_Distance] = distance;
-		GOKZ_PrintToChat(client, true, "%t", "Jump Record", 
+		GOKZ_PrintToChat(client, true, "%t", "New Jump Record", 
 			client, 
 			gC_JumpTypes[jumpType], 
 			distanceFloat, 
@@ -176,7 +176,7 @@ public void DB_TxnSuccess_SaveJSRecord(Handle db, DataPack data, int numQueries,
 	{
 		gI_PBJSCache[client][mode][jumpType][JumpstatDB_Cache_Block] = block;
 		gI_PBJSCache[client][mode][jumpType][JumpstatDB_Cache_BlockDistance] = distance;
-		GOKZ_PrintToChat(client, true, "%t", "Block Jump Record", 
+		GOKZ_PrintToChat(client, true, "%t", "New Block Jump Record", 
 			client, 
 			block, 
 			gC_JumpTypes[jumpType], 

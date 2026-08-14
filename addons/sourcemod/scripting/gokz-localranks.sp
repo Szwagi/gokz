@@ -43,6 +43,7 @@ bool gB_PBMissed[MAXPLAYERS + 1][TIMETYPE_COUNT];
 char gC_BeatRecordSound[256];
 bool gB_ClientSetUp[MAXPLAYERS + 1];
 bool gB_Cheater[MAXPLAYERS + 1];
+int gI_PBJSCache[MAXPLAYERS + 1][MODE_COUNT][JUMPTYPE_COUNT][JUMPSTATDB_CACHE_COUNT];
 
 
 #include "gokz-localranks/api.sp"
@@ -68,8 +69,10 @@ bool gB_Cheater[MAXPLAYERS + 1];
 #include "gokz-localranks/db/display_js.sp"
 
 #include "gokz-localranks/db/save_time.sp"
+#include "gokz-localranks/db/save_js.sp"
 #include "gokz-localranks/db/setup_client.sp"
 #include "gokz-localranks/db/set_cheater.sp"
+#include "gokz-localranks/db/cache_js.sp"
 
 
 
@@ -170,6 +173,8 @@ public void GOKZ_DB_OnClientSetup(int client, int steamID, bool cheater)
 		DB_CachePBs(client, steamID);
 		CompletionMVPStarsUpdate(client);
 	}
+
+	DB_CacheJSPBs(client, steamID);
 }
 
 public void GOKZ_DB_OnTimeInserted(int client, int steamID, int mapID, int course, int mode, int style, int runTimeMS, int teleportsUsed)
@@ -283,4 +288,9 @@ public void GOKZ_OnTimerEnd_Post(int client, int course, float time, int telepor
 	int mode = GOKZ_GetCoreOption(client, Option_Mode);
 	int style = GOKZ_GetCoreOption(client, Option_Style);
 	DB_SaveTime(client, course, mode, style, time, teleportsUsed);
+}
+
+public void GOKZ_JS_OnLanding(Jump jump)
+{
+	OnLanding_SaveJumpstat(jump);
 }

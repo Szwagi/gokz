@@ -26,7 +26,6 @@ public Plugin myinfo =
 Database gH_DB = null;
 DatabaseType g_DBType = DatabaseType_None;
 bool gB_ClientPostAdminChecked[MAXPLAYERS + 1];
-int gI_PBJSCache[MAXPLAYERS + 1][MODE_COUNT][JUMPTYPE_COUNT][JUMPSTATDB_CACHE_COUNT];
 bool gB_MapSetUp;
 int gI_DBCurrentMapID;
 
@@ -36,9 +35,7 @@ int gI_DBCurrentMapID;
 
 #include "gokz-localdb/db/sql.sp"
 #include "gokz-localdb/db/helpers.sp"
-#include "gokz-localdb/db/cache_js.sp"
 #include "gokz-localdb/db/create_tables.sp"
-#include "gokz-localdb/db/save_js.sp"
 #include "gokz-localdb/db/setup_database.sp"
 #include "gokz-localdb/db/setup_map.sp"
 #include "gokz-localdb/db/setup_map_courses.sp"
@@ -104,11 +101,6 @@ public void OnClientPostAdminCheck(int client)
 	}
 }
 
-public void GOKZ_DB_OnClientSetup(int client, int steamID, bool cheater)
-{
-	DB_CacheJSPBs(client, steamID);
-}
-
 public void GOKZ_OnOptionsLoaded(int client)
 {
 	if (gB_MapSetUp && gB_ClientPostAdminChecked[client] && GOKZ_GetOption(client, gC_DBOptionNames[DBOption_AutoLoadTimerSetup]) == DBOption_Enabled)
@@ -134,9 +126,4 @@ public void GOKZ_OnOptionsMenuReady(TopMenu topMenu)
 {
 	OnOptionsMenuReady_Options();
 	OnOptionsMenuReady_OptionsMenu(topMenu);
-}
-
-public void GOKZ_JS_OnLanding(Jump jump)
-{
-	OnLanding_SaveJumpstat(jump);
 }

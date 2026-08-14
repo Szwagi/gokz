@@ -1,6 +1,5 @@
 static GlobalForward H_OnDatabaseConnect;
 static GlobalForward H_OnMapSetup;
-static GlobalForward H_OnJumpstatPB;
 
 
 
@@ -10,7 +9,6 @@ void CreateGlobalForwards()
 {
 	H_OnDatabaseConnect = new GlobalForward("GOKZ_DB_OnDatabaseConnect", ET_Ignore, Param_Cell);
 	H_OnMapSetup = new GlobalForward("GOKZ_DB_OnMapSetup", ET_Ignore, Param_Cell);
-	H_OnJumpstatPB = new GlobalForward("GOKZ_DB_OnJumpstatPB", ET_Ignore, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
 }
 
 void Call_OnDatabaseConnect()
@@ -24,22 +22,6 @@ void Call_OnMapSetup()
 {
 	Call_StartForward(H_OnMapSetup);
 	Call_PushCell(gI_DBCurrentMapID);
-	Call_Finish();
-}
-
-void Call_OnJumpstatPB(int client, int jumptype, int mode, float distance, int block, int strafes, float sync, float pre, float max, int airtime)
-{
-	Call_StartForward(H_OnJumpstatPB);
-	Call_PushCell(client);
-	Call_PushCell(jumptype);
-	Call_PushCell(mode);
-	Call_PushCell(distance);
-	Call_PushCell(block);
-	Call_PushCell(strafes);
-	Call_PushCell(sync);
-	Call_PushCell(pre);
-	Call_PushCell(max);
-	Call_PushCell(airtime);
 	Call_Finish();
 }
 

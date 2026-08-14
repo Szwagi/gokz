@@ -4,6 +4,7 @@ static GlobalForward H_OnRecordMissed;
 static GlobalForward H_OnPBMissed;
 static GlobalForward H_OnTimeInserted;
 static GlobalForward H_OnClientSetup;
+static GlobalForward H_OnJumpstatPB;
 
 
 
@@ -17,6 +18,7 @@ void CreateGlobalForwards()
 	H_OnPBMissed = new GlobalForward("GOKZ_LR_OnPBMissed", ET_Ignore, Param_Cell, Param_Float, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
 	H_OnTimeInserted = new GlobalForward("GOKZ_DB_OnTimeInserted", ET_Ignore, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
 	H_OnClientSetup = new GlobalForward("GOKZ_DB_OnClientSetup", ET_Ignore, Param_Cell, Param_Cell, Param_Cell);
+	H_OnJumpstatPB = new GlobalForward("GOKZ_DB_OnJumpstatPB", ET_Ignore, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
 }
 
 void Call_OnTimeProcessed(
@@ -116,6 +118,22 @@ void Call_OnClientSetup(int client, int steamID, bool cheater)
 	Call_PushCell(client);
 	Call_PushCell(steamID);
 	Call_PushCell(cheater);
+	Call_Finish();
+}
+
+void Call_OnJumpstatPB(int client, int jumptype, int mode, float distance, int block, int strafes, float sync, float pre, float max, int airtime)
+{
+	Call_StartForward(H_OnJumpstatPB);
+	Call_PushCell(client);
+	Call_PushCell(jumptype);
+	Call_PushCell(mode);
+	Call_PushCell(distance);
+	Call_PushCell(block);
+	Call_PushCell(strafes);
+	Call_PushCell(sync);
+	Call_PushCell(pre);
+	Call_PushCell(max);
+	Call_PushCell(airtime);
 	Call_Finish();
 }
 
