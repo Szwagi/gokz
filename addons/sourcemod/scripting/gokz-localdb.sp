@@ -40,6 +40,7 @@ int gI_DBCurrentMapID;
 #include "gokz-localdb/db/setup_map.sp"
 #include "gokz-localdb/db/setup_map_courses.sp"
 #include "gokz-localdb/db/timer_setup.sp"
+#include "gokz-localdb/db/find_map.sp"
 
 
 

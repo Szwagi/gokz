@@ -35,6 +35,7 @@ void CreateNatives()
 	CreateNative("GOKZ_DB_GetDatabaseType", Native_GetDatabaseType);
 	CreateNative("GOKZ_DB_IsMapSetUp", Native_IsMapSetUp);
 	CreateNative("GOKZ_DB_GetCurrentMapID", Native_GetCurrentMapID);
+	CreateNative("GOKZ_DB_FindMapCourse", Native_FindMapCourse);
 }
 
 public int Native_GetDatabase(Handle plugin, int numParams)
@@ -59,4 +60,12 @@ public int Native_IsMapSetUp(Handle plugin, int numParams)
 public int Native_GetCurrentMapID(Handle plugin, int numParams)
 {
 	return gI_DBCurrentMapID;
+}
+
+public int Native_FindMapCourse(Handle plugin, int numParams)
+{
+	char mapSearch[65];
+	GetNativeString(1, mapSearch, sizeof(mapSearch));
+	DB_FindMapCourse(mapSearch, GetNativeCell(2), GetNativeFunction(3), GetNativeFunction(4), GetNativeCell(5), plugin);
+	return 0;
 }

@@ -44,6 +44,19 @@ SELECT MapID, Name \
     ORDER BY (Name='%s') DESC, LENGTH(Name) \
     LIMIT 1";
 
+char sql_maps_findmapcourse[] = "\
+SELECT \
+    m.Name, \
+    EXISTS( \
+        SELECT 1 \
+        FROM MapCourses mc \
+        WHERE mc.MapID = m.MapID AND mc.Course = %d \
+    ) AS CourseExists \
+    FROM Maps m \
+    WHERE m.Name LIKE '%%%s%%' \
+    ORDER BY (m.Name='%s') DESC, m.InRankedPool DESC, CourseExists DESC, LENGTH(m.Name) \
+    LIMIT 1";
+
 
 
 // =====[ MAPCOURSES ]=====

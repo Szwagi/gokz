@@ -59,7 +59,7 @@
 	{
 		"en"		"{grey}The ranked map pool was updated."
 	}
-        "Ranked Map Pool - No Maps In File"
+    "Ranked Map Pool - No Maps In File"
 	{
 		"en"		"{darkred}No maps found in the ranked map pool file."
 	}
@@ -298,6 +298,12 @@
 		"en"		"{blue}PRO RECORD{grey}: {default}{1}{grey} by {lime}{2}"
 		"chi"		"{blue}裸跳纪录{grey}: {default}{1}{grey} ,来自 {lime}{2}"
 		"ru"		"{blue}PRO RECORD{grey}: {default}{1}{grey} принадлежит {lime}{2}"
+	}
+	"WR Time - No NUB Time"
+	{
+		"en"		"{blue}NUB RECORD{grey}: None... yet."
+		"chi"		"{blue}读点纪录{grey}: 暂无"
+		"ru"		"{blue}NUB RECORD{grey}: Никто... пока."
 	}
 	"WR Time - No PRO Time"
 	{

@@ -11,8 +11,6 @@ void RegisterCommands()
 	RegConsoleCmd("sm_btop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !btop <#bonus> <map>");
 	RegConsoleCmd("sm_pb", CommandPB, "[KZ] Show PB main course times and ranks in chat. Usage: !pb <map> <player>");
 	RegConsoleCmd("sm_bpb", CommandBPB, "[KZ] Show PB bonus times and ranks in chat. Usage: !bpb <#bonus> <map> <player>");
-	RegConsoleCmd("sm_wr", CommandWR, "[KZ] Show main course record times in chat. Usage: !wr <map>");
-	RegConsoleCmd("sm_bwr", CommandBWR, "[KZ] Show bonus record times in chat. Usage: !bwr <#bonus> <map>");
 	RegConsoleCmd("sm_avg", CommandAVG, "[KZ] Show the average main course run time in chat. Usage !avg <map>");
 	RegConsoleCmd("sm_bavg", CommandBAVG, "[KZ] Show the average bonus run time in chat. Usage !bavg <#bonus> <map>");
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
@@ -211,81 +209,6 @@ public Action CommandBPB(int client, int args)
 		if (GOKZ_IsValidCourse(bonus, true))
 		{
 			DB_PrintPBs_FindPlayerAndMap(client, argPlayer, argMap, bonus, GOKZ_GetCoreOption(client, Option_Mode));
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
-	return Plugin_Handled;
-}
-
-public Action CommandWR(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args == 0)
-	{  // Print record times for current map and their current mode
-		DB_PrintRecords(client, GOKZ_DB_GetCurrentMapID(), 0, GOKZ_GetCoreOption(client, Option_Mode));
-		if (gB_GOKZGlobal)
-		{
-			GOKZ_GL_PrintRecords(client, "", 0, GOKZ_GetCoreOption(client, Option_Mode));
-		}
-	}
-	else if (args >= 1)
-	{  // Print record times for specified map and their current mode
-		char argMap[33];
-		GetCmdArg(1, argMap, sizeof(argMap));
-		DB_PrintRecords_FindMap(client, argMap, 0, GOKZ_GetCoreOption(client, Option_Mode));
-	}
-	return Plugin_Handled;
-}
-
-public Action CommandBWR(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args == 0)
-	{  // Print Bonus 1 record times for current map and their current mode
-		DB_PrintRecords(client, GOKZ_DB_GetCurrentMapID(), 1, GOKZ_GetCoreOption(client, Option_Mode));
-		if (gB_GOKZGlobal)
-		{
-			GOKZ_GL_PrintRecords(client, "", 1, GOKZ_GetCoreOption(client, Option_Mode));
-		}
-	}
-	else if (args == 1)
-	{  // Print specified Bonus # record times for current map and their current mode
-		char argBonus[4];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_PrintRecords(client, GOKZ_DB_GetCurrentMapID(), bonus, GOKZ_GetCoreOption(client, Option_Mode));
-			if (gB_GOKZGlobal)
-			{
-				GOKZ_GL_PrintRecords(client, "", bonus, GOKZ_GetCoreOption(client, Option_Mode));
-			}
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
-	else if (args >= 2)
-	{  // Print specified Bonus # record times for specified map and their current mode
-		char argBonus[4], argMap[33];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		GetCmdArg(2, argMap, sizeof(argMap));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_PrintRecords_FindMap(client, argMap, bonus, GOKZ_GetCoreOption(client, Option_Mode));
 		}
 		else
 		{

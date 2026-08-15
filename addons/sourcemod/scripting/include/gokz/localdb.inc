@@ -165,6 +165,9 @@ typeset GetStartPositionCallback
 	function Action(int client, const float position[3], const float angles[3]);
 };
 
+typedef FindMapCourseSuccessCallback = function void(const char[] mapName, int course, any userData);
+typedef FindMapCourseFailedCallback = function void(const char[] mapSearch, int course, bool mapFound, const char[] mapName, any userData);
+
 
 
 // =====[ FORWARDS ]=====
@@ -297,6 +300,8 @@ native bool GOKZ_DB_IsCheater(int client);
  * @param cheater		Whether to mark the player as a cheater.
  */
 native void GOKZ_DB_SetCheater(int client, bool cheater);
+
+native void GOKZ_DB_FindMapCourse(const char[] mapSearch, int course, FindMapCourseSuccessCallback success, FindMapCourseFailedCallback failed, any data);
 
 
 

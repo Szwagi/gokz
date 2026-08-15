@@ -294,3 +294,11 @@ public void GOKZ_JS_OnLanding(Jump jump)
 {
 	OnLanding_SaveJumpstat(jump);
 }
+
+
+// =====[ GOKZ-RANKS EVENTS ]=====
+
+public void GOKZ_RK_PrintWRTimes(int client, const char[] mapName, int course, int mode)
+{
+	DB_PrintRecords(client, mapName, course, mode);
+}
