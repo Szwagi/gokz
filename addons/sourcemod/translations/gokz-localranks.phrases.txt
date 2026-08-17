@@ -255,9 +255,9 @@
 	}
 	"PB Time - No NUB Time"
 	{
-		"en"		"{blue}NUB PB{grey}: None... yet."
-		"chi"		"{blue}个人读点记录{grey}: 尚无"
-		"ru"		"{blue}NUB PB{grey}: Никто... пока."
+		"en"		"{yellow}NUB PB{grey}: None... yet."
+		"chi"		"{yellow}个人读点记录{grey}: 尚无"
+		"ru"		"{yellow}NUB PB{grey}: Никто... пока."
 	}
 	"PB Time - No PRO Time"
 	{
@@ -307,9 +307,9 @@
 	}
 	"WR Time - No NUB Time"
 	{
-		"en"		"{blue}NUB RECORD{grey}: None... yet."
-		"chi"		"{blue}读点纪录{grey}: 暂无"
-		"ru"		"{blue}NUB RECORD{grey}: Никто... пока."
+		"en"		"{yellow}NUB RECORD{grey}: None... yet."
+		"chi"		"{yellow}读点纪录{grey}: 暂无"
+		"ru"		"{yellow}NUB RECORD{grey}: Никто... пока."
 	}
 	"WR Time - No PRO Time"
 	{
