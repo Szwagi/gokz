@@ -302,3 +302,8 @@ public void GOKZ_RK_PrintWRTimes(int client, const char[] mapName, int course, i
 {
 	DB_PrintRecords(client, mapName, course, mode);
 }
+
+public void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] mapName, int course, int mode)
+{
+	DB_PrintPBs(client, steamAccountID, mapName, course, mode);
+}

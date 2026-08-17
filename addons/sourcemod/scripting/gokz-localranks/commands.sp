@@ -9,8 +9,6 @@ void RegisterCommands()
 	RegConsoleCmd("sm_bmaptop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !bmaptop <#bonus> <map>");
 	RegConsoleCmd("sm_bonustop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !bonustop <#bonus> <map>");
 	RegConsoleCmd("sm_btop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !btop <#bonus> <map>");
-	RegConsoleCmd("sm_pb", CommandPB, "[KZ] Show PB main course times and ranks in chat. Usage: !pb <map> <player>");
-	RegConsoleCmd("sm_bpb", CommandBPB, "[KZ] Show PB bonus times and ranks in chat. Usage: !bpb <#bonus> <map> <player>");
 	RegConsoleCmd("sm_avg", CommandAVG, "[KZ] Show the average main course run time in chat. Usage !avg <map>");
 	RegConsoleCmd("sm_bavg", CommandBAVG, "[KZ] Show the average bonus run time in chat. Usage !bavg <#bonus> <map>");
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
@@ -105,110 +103,6 @@ public Action CommandBMapTop(int client, int args)
 		if (GOKZ_IsValidCourse(bonus, true))
 		{
 			DB_OpenMapTopModeMenu_FindMap(client, argMap, bonus);
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
-	return Plugin_Handled;
-}
-
-public Action CommandPB(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args == 0)
-	{  // Print their PBs for current map and their current mode
-		DB_PrintPBs(client, GetSteamAccountID(client), GOKZ_DB_GetCurrentMapID(), 0, GOKZ_GetCoreOption(client, Option_Mode));
-		if (gB_GOKZGlobal)
-		{
-			char steamid[32];
-			GetClientAuthId(client, AuthId_Steam2, steamid, sizeof(steamid));
-			GOKZ_GL_PrintRecords(client, "", 0, GOKZ_GetCoreOption(client, Option_Mode), steamid);
-		}
-	}
-	else if (args == 1)
-	{  // Print their PBs for specified map and their current mode
-		char argMap[33];
-		GetCmdArg(1, argMap, sizeof(argMap));
-		DB_PrintPBs_FindMap(client, GetSteamAccountID(client), argMap, 0, GOKZ_GetCoreOption(client, Option_Mode));
-	}
-	else if (args >= 2)
-	{  // Print specified player's PBs for specified map and their current mode
-		char argMap[33], argPlayer[MAX_NAME_LENGTH];
-		GetCmdArg(1, argMap, sizeof(argMap));
-		GetCmdArg(2, argPlayer, sizeof(argPlayer));
-		DB_PrintPBs_FindPlayerAndMap(client, argPlayer, argMap, 0, GOKZ_GetCoreOption(client, Option_Mode));
-	}
-	return Plugin_Handled;
-}
-
-public Action CommandBPB(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args == 0)
-	{  // Print their Bonus 1 PBs for current map and their current mode
-		DB_PrintPBs(client, GetSteamAccountID(client), GOKZ_DB_GetCurrentMapID(), 1, GOKZ_GetCoreOption(client, Option_Mode));
-		if (gB_GOKZGlobal)
-		{
-			char steamid[32];
-			GetClientAuthId(client, AuthId_Steam2, steamid, sizeof(steamid));
-			GOKZ_GL_PrintRecords(client, "", 1, GOKZ_GetCoreOption(client, Option_Mode), steamid);
-		}
-	}
-	else if (args == 1)
-	{  // Print their specified Bonus # PBs for current map and their current mode
-		char argBonus[4];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_PrintPBs(client, GetSteamAccountID(client), GOKZ_DB_GetCurrentMapID(), bonus, GOKZ_GetCoreOption(client, Option_Mode));
-			if (gB_GOKZGlobal)
-			{
-				char steamid[32];
-				GetClientAuthId(client, AuthId_Steam2, steamid, sizeof(steamid));
-				GOKZ_GL_PrintRecords(client, "", bonus, GOKZ_GetCoreOption(client, Option_Mode), steamid);
-			}
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
-	else if (args == 2)
-	{  // Print their specified Bonus # PBs for specified map and their current mode
-		char argBonus[4], argMap[33];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		GetCmdArg(2, argMap, sizeof(argMap));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_PrintPBs_FindMap(client, GetSteamAccountID(client), argMap, bonus, GOKZ_GetCoreOption(client, Option_Mode));
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
-	else if (args >= 3)
-	{  // Print specified player's specified Bonus # PBs for specified map and their current mode
-		char argBonus[4], argMap[33], argPlayer[MAX_NAME_LENGTH];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		GetCmdArg(2, argMap, sizeof(argMap));
-		GetCmdArg(3, argPlayer, sizeof(argPlayer));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_PrintPBs_FindPlayerAndMap(client, argPlayer, argMap, bonus, GOKZ_GetCoreOption(client, Option_Mode));
 		}
 		else
 		{

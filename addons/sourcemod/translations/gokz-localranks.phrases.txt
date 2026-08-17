@@ -253,6 +253,12 @@
 		"chi"		"{blue}裸跳个人记录{grey}: {default}{1}{grey} [第{default}{2}{grey}名/共{default}{3}{grey}人完成地图]"
 		"ru"		"{blue}PRO PB{grey}: {default}{1}{grey} [#{default}{2}{grey}/{default}{3}{grey}]"
 	}
+	"PB Time - No NUB Time"
+	{
+		"en"		"{blue}NUB PB{grey}: None... yet."
+		"chi"		"{blue}个人读点记录{grey}: 尚无"
+		"ru"		"{blue}NUB PB{grey}: Никто... пока."
+	}
 	"PB Time - No PRO Time"
 	{
 		"en"		"{blue}PRO PB{grey}: None... yet."

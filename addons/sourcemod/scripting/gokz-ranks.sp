@@ -17,7 +17,6 @@ public Plugin myinfo =
 	url = GOKZ_SOURCE_URL
 };
 
-Database gH_DB;
 char gC_CurrentMap[65];
 
 #include "gokz-ranks/api.sp"
@@ -40,8 +39,6 @@ public void OnPluginStart()
 
 	CreateGlobalForwards();
 	RegisterCommands();
-
-	gH_DB = GOKZ_DB_GetDatabase();
 }
 
 public void OnMapStart()
@@ -58,7 +55,7 @@ public void OnMapStart()
 // =====[ COMMANDS ]=====
 
 #define MAX_MAP_NAME_LENGTH 65
-static void GetCmdArgMapCourse(int argnum, char[] mapName, int& course)
+static void GetCmdArgMapCourseOrCurrentMapMainCourse(int argnum, char[] mapName, int& course)
 {
 	char buffer[MAX_MAP_NAME_LENGTH + 16];
 	GetCmdArg(argnum, buffer, sizeof(buffer));
@@ -99,6 +96,26 @@ static void GetCmdArgMapCourse(int argnum, char[] mapName, int& course)
 	}
 }
 
+static bool GetCmdArgTargetOrSelf(int argnum, int client, int& outTarget, bool nobots = true)
+{
+	outTarget = client;
+	
+	char targetSearch[MAX_NAME_LENGTH];
+	if (GetCmdArg(argnum, targetSearch, sizeof(targetSearch)) == 0)
+	{
+		return true;
+	}
+
+	int target = FindTarget(client, targetSearch, nobots, false);
+	if (!IsValidClient(target))
+	{
+		return false;
+	}
+
+	outTarget = target;
+	return true;
+}
+
 public void FindMapCourse_Failed(const char[] mapSearch, int course, bool mapFound, const char[] mapName, DataPack data)
 {
 	data.Reset();
@@ -124,20 +141,20 @@ public void FindMapCourse_Failed(const char[] mapSearch, int course, bool mapFou
 void RegisterCommands()
 {
 	RegConsoleCmd("sm_wr", CommandWR, "[KZ] Show course world record times in chat. Usage: !wr <map>,<course>");
+	RegConsoleCmd("sm_pb", CommandPB, "[KZ] Show course personal record times in chat. Usage: !pb <map>,<course> <player>");
 }
 
 public Action CommandWR(int client, int args)
 {
 	char mapSearch[MAX_MAP_NAME_LENGTH];
 	int course;
-	int mode = GOKZ_GetCoreOption(client, Option_Mode);
+	GetCmdArgMapCourseOrCurrentMapMainCourse(1, mapSearch, course);
 
-	GetCmdArgMapCourse(1, mapSearch, course);
+	int mode = GOKZ_GetCoreOption(client, Option_Mode);
 
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
 	data.WriteCell(mode);
-
 	GOKZ_DB_FindMapCourse(mapSearch, course, FindMapCourse_CommandWR, FindMapCourse_Failed, data);
 
 	return Plugin_Handled;
@@ -157,4 +174,46 @@ public void FindMapCourse_CommandWR(const char[] mapName, int course, DataPack d
 	}
 
 	Call_PrintWRTimes(client, mapName, course, mode);
+}
+
+public Action CommandPB(int client, int args)
+{
+	char mapSearch[MAX_MAP_NAME_LENGTH];
+	int course;
+	GetCmdArgMapCourseOrCurrentMapMainCourse(1, mapSearch, course);
+
+	int target;
+	if (!GetCmdArgTargetOrSelf(2, client, target))
+	{
+		PrintToChat(client, "Whomegalol?");
+		return Plugin_Handled;
+	}
+
+	int steamAccountID = GetSteamAccountID(target);
+	int mode = GOKZ_GetCoreOption(client, Option_Mode);
+
+	DataPack data = new DataPack();
+	data.WriteCell(GetClientUserId(client));
+	data.WriteCell(steamAccountID);
+	data.WriteCell(mode);
+	GOKZ_DB_FindMapCourse(mapSearch, course, FindMapCourse_CommandPB, FindMapCourse_Failed, data);
+
+	return Plugin_Handled;
+}
+
+public void FindMapCourse_CommandPB(const char[] mapName, int course, DataPack data)
+{
+	data.Reset();
+	int userid = data.ReadCell();
+	int steamAccountID = data.ReadCell();
+	int mode = data.ReadCell();
+	delete data;
+
+	int client = GetClientOfUserId(userid);
+	if (!IsValidClient(client))
+	{
+		return;
+	}
+
+	Call_PrintPBTimes(client, steamAccountID, mapName, course, mode);
 }

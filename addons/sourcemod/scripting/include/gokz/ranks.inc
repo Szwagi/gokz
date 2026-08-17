@@ -11,6 +11,8 @@
 
 forward void GOKZ_RK_PrintWRTimes(int client, const char[] mapName, int course, int mode);
 
+forward void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] mapName, int course, int mode);
+
 
 
 // =====[ DEPENDENCY ]=====

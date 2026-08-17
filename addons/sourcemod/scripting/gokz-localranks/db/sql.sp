@@ -141,6 +141,26 @@ SELECT Times.RunTime \
     ORDER BY Times.RunTime \
     LIMIT %d";
 
+char sql_getpb_name[] = "\
+SELECT Times.RunTime, Times.Teleports \
+    FROM Times \
+    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Times.SteamID32=%d AND Maps.Name='%s' \
+    AND MapCourses.Course=%d AND Times.Mode=%d \
+    ORDER BY Times.RunTime \
+    LIMIT %d";
+
+char sql_getpbpro_name[] = "\
+SELECT Times.RunTime \
+    FROM Times \
+    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Times.SteamID32=%d AND Maps.Name='%s' \
+    AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0 \
+    ORDER BY Times.RunTime \
+    LIMIT %d";
+
 char sql_getmaptop[] = "\
 SELECT t.TimeID, t.SteamID32, p.Alias, t.RunTime AS PBTime, t.Teleports \
     FROM Times t \
@@ -250,6 +270,41 @@ SELECT COUNT(DISTINCT Times.SteamID32) \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0) \
     + 1";
 
+char sql_getmaprank_name[] = "\
+SELECT COUNT(DISTINCT Times.SteamID32) \
+    FROM Times \
+    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
+    INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Players.Cheater=0 AND Maps.Name='%s' AND MapCourses.Course=%d \
+    AND Times.Mode=%d AND Times.RunTime < \
+    (SELECT MIN(Times.RunTime) \
+    FROM Times \
+    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
+    INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Players.Cheater=0 AND Times.SteamID32=%d AND Maps.Name='%s' \
+    AND MapCourses.Course=%d AND Times.Mode=%d) \
+    + 1";
+
+char sql_getmaprankpro_name[] = "\
+SELECT COUNT(DISTINCT Times.SteamID32) \
+    FROM Times \
+    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
+    INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Players.Cheater=0 AND Maps.Name='%s' AND MapCourses.Course=%d \
+    AND Times.Mode=%d AND Times.Teleports=0 \
+    AND Times.RunTime < \
+    (SELECT MIN(Times.RunTime) \
+    FROM Times \
+    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
+    INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Players.Cheater=0 AND Times.SteamID32=%d AND Maps.Name='%s' \
+    AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0) \
+    + 1";
+
 char sql_getlowestmaprank[] = "\
 SELECT COUNT(DISTINCT Times.SteamID32) \
     FROM Times \
@@ -264,6 +319,24 @@ SELECT COUNT(DISTINCT Times.SteamID32) \
     INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
     INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
     WHERE Players.Cheater=0 AND MapCourses.MapID=%d \
+    AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0";
+
+char sql_getlowestmaprank_name[] = "\
+SELECT COUNT(DISTINCT Times.SteamID32) \
+    FROM Times \
+    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
+    INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Players.Cheater=0 AND Maps.Name='%s' \
+    AND MapCourses.Course=%d AND Times.Mode=%d";
+
+char sql_getlowestmaprankpro_name[] = "\
+SELECT COUNT(DISTINCT Times.SteamID32) \
+    FROM Times \
+    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
+    INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Players.Cheater=0 AND Maps.Name='%s' \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0";
 
 char sql_getcount_maincourses[] = "\
