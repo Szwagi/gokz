@@ -361,6 +361,12 @@
 		"chi"		"{blue}裸跳纪录{grey}: {default}{1} {grey}(共{default}{2}{grey}人完成)"
 		"ru"		"{blue}PRO{grey}: {default}{1} {grey}({default}{2}{grey})"
 	}
+	"Average Time - No NUB Time"
+	{
+		"en"		"{yellow}NUB{grey}: None... yet."
+		"chi"		"{yellow}读点纪录{grey}: 暂无"
+		"ru"		"{yellow}NUB{grey}: Никто... пока."
+	}
 	"Average Time - No PRO Time"
 	{
 		"en"		"{blue}PRO{grey}: None... yet."

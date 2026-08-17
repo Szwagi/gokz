@@ -142,6 +142,7 @@ void RegisterCommands()
 {
 	RegConsoleCmd("sm_wr", CommandWR, "[KZ] Show course world record times in chat. Usage: !wr <map>,<course>");
 	RegConsoleCmd("sm_pb", CommandPB, "[KZ] Show course personal record times in chat. Usage: !pb <map>,<course> <player>");
+	RegConsoleCmd("sm_avg", CommandAVG, "[KZ] Show the average main course run time in chat. Usage !avg <map>,<course>");
 }
 
 public Action CommandWR(int client, int args)
@@ -216,4 +217,36 @@ public void FindMapCourse_CommandPB(const char[] mapName, int course, DataPack d
 	}
 
 	Call_PrintPBTimes(client, steamAccountID, mapName, course, mode);
+}
+
+public Action CommandAVG(int client, int args)
+{
+	char mapSearch[MAX_MAP_NAME_LENGTH];
+	int course;
+	GetCmdArgMapCourseOrCurrentMapMainCourse(1, mapSearch, course);
+
+	int mode = GOKZ_GetCoreOption(client, Option_Mode);
+
+	DataPack data = new DataPack();
+	data.WriteCell(GetClientUserId(client));
+	data.WriteCell(mode);
+	GOKZ_DB_FindMapCourse(mapSearch, course, FindMapCourse_CommandAVG, FindMapCourse_Failed, data);
+
+	return Plugin_Handled;
+}
+
+public void FindMapCourse_CommandAVG(const char[] mapName, int course, DataPack data)
+{
+	data.Reset();
+	int userid = data.ReadCell();
+	int mode = data.ReadCell();
+	delete data;
+
+	int client = GetClientOfUserId(userid);
+	if (!IsValidClient(client))
+	{
+		return;
+	}
+
+	Call_PrintAverageTimes(client, mapName, course, mode);
 }

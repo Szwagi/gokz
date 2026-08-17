@@ -9,8 +9,6 @@ void RegisterCommands()
 	RegConsoleCmd("sm_bmaptop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !bmaptop <#bonus> <map>");
 	RegConsoleCmd("sm_bonustop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !bonustop <#bonus> <map>");
 	RegConsoleCmd("sm_btop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !btop <#bonus> <map>");
-	RegConsoleCmd("sm_avg", CommandAVG, "[KZ] Show the average main course run time in chat. Usage !avg <map>");
-	RegConsoleCmd("sm_bavg", CommandBAVG, "[KZ] Show the average bonus run time in chat. Usage !bavg <#bonus> <map>");
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
 	RegConsoleCmd("sm_rr", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
 	RegConsoleCmd("sm_latest", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
@@ -103,69 +101,6 @@ public Action CommandBMapTop(int client, int args)
 		if (GOKZ_IsValidCourse(bonus, true))
 		{
 			DB_OpenMapTopModeMenu_FindMap(client, argMap, bonus);
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
-	return Plugin_Handled;
-}
-
-public Action CommandAVG(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args == 0)
-	{  // Print average times for current map and their current mode
-		DB_PrintAverage(client, GOKZ_DB_GetCurrentMapID(), 0, GOKZ_GetCoreOption(client, Option_Mode));
-	}
-	else if (args >= 1)
-	{  // Print average times for specified map and their current mode
-		char argMap[33];
-		GetCmdArg(1, argMap, sizeof(argMap));
-		DB_PrintAverage_FindMap(client, argMap, 0, GOKZ_GetCoreOption(client, Option_Mode));
-	}
-	return Plugin_Handled;
-}
-
-public Action CommandBAVG(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args == 0)
-	{  // Print Bonus 1 average times for current map and their current mode
-		DB_PrintAverage(client, GOKZ_DB_GetCurrentMapID(), 1, GOKZ_GetCoreOption(client, Option_Mode));
-	}
-	else if (args == 1)
-	{  // Print specified Bonus # average times for current map and their current mode
-		char argBonus[4];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_PrintAverage(client, GOKZ_DB_GetCurrentMapID(), bonus, GOKZ_GetCoreOption(client, Option_Mode));
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
-	else if (args >= 2)
-	{  // Print specified Bonus # average times for specified map and their current mode
-		char argBonus[4], argMap[33];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		GetCmdArg(2, argMap, sizeof(argMap));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_PrintAverage_FindMap(client, argMap, bonus, GOKZ_GetCoreOption(client, Option_Mode));
 		}
 		else
 		{

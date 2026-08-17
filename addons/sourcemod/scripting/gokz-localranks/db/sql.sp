@@ -419,25 +419,27 @@ SELECT Players.SteamID32, Players.Alias, COUNT(*) AS RecordCount \
     ORDER BY RecordCount DESC \
     LIMIT %d"; // Doesn't include bonuses
 
-char sql_getaverage[] = "\
+char sql_getaverage_name[] = "\
 SELECT AVG(PBTime), COUNT(*) \
     FROM \
     (SELECT MIN(Times.RunTime) AS PBTime \
     FROM Times \
     INNER JOIN MapCourses ON Times.MapCourseID=MapCourses.MapCourseID \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
     INNER JOIN Players ON Times.SteamID32=Players.SteamID32 \
-    WHERE Players.Cheater=0 AND MapCourses.MapID=%d \
+    WHERE Players.Cheater=0 AND Maps.Name='%s' \
     AND MapCourses.Course=%d AND Times.Mode=%d \
     GROUP BY Times.SteamID32) AS PBTimes";
 
-char sql_getaverage_pro[] = "\
+char sql_getaverage_pro_name[] = "\
 SELECT AVG(PBTime), COUNT(*) \
     FROM \
     (SELECT MIN(Times.RunTime) AS PBTime \
     FROM Times \
     INNER JOIN MapCourses ON Times.MapCourseID=MapCourses.MapCourseID \
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
     INNER JOIN Players ON Times.SteamID32=Players.SteamID32 \
-    WHERE Players.Cheater=0 AND MapCourses.MapID=%d \
+    WHERE Players.Cheater=0 AND Maps.Name='%s' \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0 \
     GROUP BY Times.SteamID32) AS PBTimes";
 
