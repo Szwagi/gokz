@@ -145,7 +145,6 @@ void CreateNatives()
 {
 	CreateNative("GOKZ_LR_GetRecordMissed", Native_GetRecordMissed);
 	CreateNative("GOKZ_LR_GetPBMissed", Native_GetPBMissed);
-	CreateNative("GOKZ_LR_ReopenMapTopMenu", Native_ReopenMapTopMenu);
 	CreateNative("GOKZ_DB_SetCheater", Native_SetCheater);
 	CreateNative("GOKZ_DB_IsCheater", Native_IsCheater);
 	CreateNative("GOKZ_DB_IsClientSetUp", Native_IsClientSetUp);
@@ -159,12 +158,6 @@ public int Native_GetRecordMissed(Handle plugin, int numParams)
 public int Native_GetPBMissed(Handle plugin, int numParams)
 {
 	return view_as<int>(gB_PBMissed[GetNativeCell(1)][GetNativeCell(2)]);
-}
-
-public int Native_ReopenMapTopMenu(Handle plugin, int numParams)
-{
-	ReopenMapTopMenu(GetNativeCell(1));
-	return 0;
 }
 
 public int Native_SetCheater(Handle plugin, int numParams)

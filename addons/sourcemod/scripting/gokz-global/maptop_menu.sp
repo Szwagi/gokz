@@ -100,7 +100,7 @@ public int MenuHandler_MapTopSubmenu(Menu menu, MenuAction action, int param1, i
 	{
 		if (cameFromLocalRanks[param1])
 		{
-			GOKZ_LR_ReopenMapTopMenu(param1);
+			//GOKZ_LR_ReopenMapTopMenu(param1);
 		}
 		else
 		{
@@ -201,7 +201,7 @@ public int DisplayMapTopSubmenuCallback(JSON_Object top, GlobalAPIRequestData re
 		
 		if (cameFromLocalRanks[client])
 		{
-			GOKZ_LR_ReopenMapTopMenu(client);
+			//GOKZ_LR_ReopenMapTopMenu(client);
 		}
 		else
 		{

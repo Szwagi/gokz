@@ -1,6 +1,8 @@
 static GlobalForward H_PrintWRTimes;
 static GlobalForward H_PrintPBTimes;
 static GlobalForward H_PrintAverageTimes;
+static GlobalForward H_GetMapTopLeaderboards;
+static GlobalForward H_OpenMapTopLeaderboardMenu;
 
 
 
@@ -11,6 +13,8 @@ void CreateGlobalForwards()
 	H_PrintWRTimes = new GlobalForward("GOKZ_RK_PrintWRTimes", ET_Ignore, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_PrintPBTimes = new GlobalForward("GOKZ_RK_PrintPBTimes", ET_Ignore, Param_Cell, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_PrintAverageTimes = new GlobalForward("GOKZ_RK_PrintAverageTimes", ET_Ignore, Param_Cell, Param_String, Param_Cell, Param_Cell);
+	H_GetMapTopLeaderboards = new GlobalForward("GOKZ_RK_GetMapTopLeaderboards", ET_Ignore, Param_Cell, Param_Cell, Param_String, Param_Cell, Param_Cell);
+	H_OpenMapTopLeaderboardMenu = new GlobalForward("GOKZ_RK_OpenMapTopLeaderboardMenu", ET_Ignore, Param_String, Param_Cell, Param_String, Param_Cell, Param_Cell);
 }
 
 void Call_PrintWRTimes(int client, const char[] mapName, int course, int mode)
@@ -42,4 +46,41 @@ void Call_PrintAverageTimes(int client, const char[] mapName, int course, int mo
 	Call_PushCell(course);
 	Call_PushCell(mode);
 	Call_Finish();
+}
+
+void Call_GetMapTopLeaderboards(MapTopLeaderboardList lists, int client, const char[] mapName, int course, int mode)
+{
+	Call_StartForward(H_GetMapTopLeaderboards);
+	Call_PushCell(lists);
+	Call_PushCell(client);
+	Call_PushString(mapName);
+	Call_PushCell(course);
+	Call_PushCell(mode);
+	Call_Finish();
+}
+
+void Call_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapName, int course, int mode)
+{
+	Call_StartForward(H_OpenMapTopLeaderboardMenu);
+	Call_PushString(info);
+	Call_PushCell(client);
+	Call_PushString(mapName);
+	Call_PushCell(course);
+	Call_PushCell(mode);
+	Call_Finish();
+}
+
+
+
+// =====[ NATIVES ]=====
+
+void CreateNatives()
+{
+	CreateNative("GOKZ_RK_OpenPreviousMapTopMenu", Native_OpenPreviousMapTopMenu);
+}
+
+public int Native_OpenPreviousMapTopMenu(Handle plugin, int numParams)
+{
+	OpenPreviousMapTopMenu(GetNativeCell(1));
+	return 0;
 }

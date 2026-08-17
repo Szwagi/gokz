@@ -34,18 +34,6 @@ char sql_maps_reset_mappool[] = "\
 UPDATE Maps \
     SET InRankedPool=0";
 
-char sql_maps_getname[] = "\
-SELECT Name \
-    FROM Maps \
-    WHERE MapID=%d";
-
-char sql_maps_searchbyname[] = "\
-SELECT MapID, Name \
-    FROM Maps \
-    WHERE Name LIKE '%%%s%%' \
-    ORDER BY (Name='%s') DESC, LENGTH(Name) \
-    LIMIT 1";
-
 
 
 // =====[ PLAYERS ]=====
@@ -112,15 +100,6 @@ SELECT Cheater \
 
 
 
-// =====[ MAPCOURSES ]=====
-
-char sql_mapcourses_findid[] = "\
-SELECT MapCourseID \
-    FROM MapCourses \
-    WHERE MapID=%d AND Course=%d";
-
-
-
 // =====[ GENERAL ]=====
 
 char sql_getpb[] = "\
@@ -159,29 +138,6 @@ SELECT Times.RunTime \
     WHERE Times.SteamID32=%d AND Maps.Name='%s' \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0 \
     ORDER BY Times.RunTime \
-    LIMIT %d";
-
-char sql_getmaptop[] = "\
-SELECT t.TimeID, t.SteamID32, p.Alias, t.RunTime AS PBTime, t.Teleports \
-    FROM Times t \
-    INNER JOIN MapCourses mc ON mc.MapCourseID=t.MapCourseID \
-    INNER JOIN Players p ON p.SteamID32=t.SteamID32 \
-    LEFT OUTER JOIN Times t2 ON t2.SteamID32=t.SteamID32 \
-    AND t2.MapCourseID=t.MapCourseID AND t2.Mode=t.Mode AND t2.RunTime<t.RunTime \
-    WHERE t2.TimeID IS NULL AND p.Cheater=0 AND mc.MapID=%d AND mc.Course=%d AND t.Mode=%d \
-    ORDER BY PBTime \
-    LIMIT %d";
-
-char sql_getmaptoppro[] = "\
-SELECT t.TimeID, t.SteamID32, p.Alias, t.RunTime AS PBTime, t.Teleports \
-    FROM Times t \
-    INNER JOIN MapCourses mc ON mc.MapCourseID=t.MapCourseID \
-    INNER JOIN Players p ON p.SteamID32=t.SteamID32 \
-    LEFT OUTER JOIN Times t2 ON t2.SteamID32=t.SteamID32 AND t2.MapCourseID=t.MapCourseID \
-    AND t2.Mode=t.Mode AND t2.RunTime<t.RunTime AND t.Teleports=0 AND t2.Teleports=0 \
-    WHERE t2.TimeID IS NULL AND p.Cheater=0 AND mc.MapID=%d \
-    AND mc.Course=%d AND t.Mode=%d AND t.Teleports=0 \
-    ORDER BY PBTime \
     LIMIT %d";
 
 char sql_getmaptop_name[] = "\

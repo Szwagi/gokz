@@ -15,6 +15,32 @@ forward void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] m
 
 forward void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int course, int mode);
 
+methodmap MapTopLeaderboardList
+{
+	public void AddLeaderboard(const char[] info, const char[] display)
+	{
+		char buffer[64];
+		Menu menu = view_as<Menu>(this);
+		int count = menu.ItemCount;
+		for (int i = 0; i < count; i++)
+		{
+			menu.GetItem(i, buffer, sizeof(buffer));
+			if (strcmp(info, buffer) < 0)
+			{
+				menu.InsertItem(i, info, display);
+				return;
+			}
+		}
+		menu.AddItem(info, display);
+	}
+}
+
+forward void GOKZ_RK_GetMapTopLeaderboards(MapTopLeaderboardList lists, int client, const char[] mapName, int course, int mode);
+
+forward void GOKZ_RK_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapName, int course, int mode);
+
+native void GOKZ_RK_OpenPreviousMapTopMenu(int client);
+
 
 
 // =====[ DEPENDENCY ]=====

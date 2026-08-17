@@ -8,6 +8,7 @@
 #include <gokz/core>
 #include <gokz/localdb>
 #include <gokz/localranks>
+#include <gokz/ranks>
 
 #include <sourcemod-colors>
 
@@ -311,4 +312,14 @@ public void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] ma
 public void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int course, int mode)
 {
 	DB_PrintAverage(client, mapName, course, mode);
+}
+
+public void GOKZ_RK_GetMapTopLeaderboards(MapTopLeaderboardList lists, int client, const char[] mapName, int course, int mode)
+{
+	GetMapTopLeaderboards(lists);
+}
+
+public void GOKZ_RK_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapName, int course, int mode)
+{
+	OpenMapTopLeaderboardMenu(info, client, mapName, course, mode);
 }

@@ -37,22 +37,3 @@ void DB_FindPlayer(const char[] playerSearch, SQLTxnSuccess onSuccess, any data 
 	
 	SQL_ExecuteTransaction(gH_DB, txn, onSuccess, DB_TxnFailure_Generic, data, priority);
 }
-
-/*	Used to search the database for a map name and return its MapID and name
-
-	For SQLTxnSuccess onSuccess:
-	results[0] - 0:MapID, 1:Name
-*/
-void DB_FindMap(const char[] mapSearch, SQLTxnSuccess onSuccess, any data = 0, DBPriority priority = DBPrio_Normal)
-{
-	char query[1024], mapEscaped[129];
-	SQL_EscapeString(gH_DB, mapSearch, mapEscaped, sizeof(mapEscaped));
-	
-	Transaction txn = SQL_CreateTransaction();
-	
-	// Look for map name and retrieve it's MapID
-	FormatEx(query, sizeof(query), sql_maps_searchbyname, mapEscaped, mapEscaped);
-	txn.AddQuery(query);
-	
-	SQL_ExecuteTransaction(gH_DB, txn, onSuccess, DB_TxnFailure_Generic, data, priority);
-}

@@ -5,10 +5,6 @@ static float lastCommandTime[MAXPLAYERS + 1];
 void RegisterCommands()
 {
 	RegConsoleCmd("sm_top", CommandTop, "[KZ] Open a menu showing the top record holders.");
-	RegConsoleCmd("sm_maptop", CommandMapTop, "[KZ] Open a menu showing the top main course times of a map. Usage: !maptop <map>");
-	RegConsoleCmd("sm_bmaptop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !bmaptop <#bonus> <map>");
-	RegConsoleCmd("sm_bonustop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !bonustop <#bonus> <map>");
-	RegConsoleCmd("sm_btop", CommandBMapTop, "[KZ] Open a menu showing the top bonus times of a map. Usage: !btop <#bonus> <map>");
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
 	RegConsoleCmd("sm_rr", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
 	RegConsoleCmd("sm_latest", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
@@ -44,69 +40,6 @@ public Action CommandTop(int client, int args)
 	}
 
 	DisplayPlayerTopModeMenu(client);
-	return Plugin_Handled;
-}
-
-public Action CommandMapTop(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args == 0)
-	{  // Open map top for current map
-		DB_OpenMapTopModeMenu(client, GOKZ_DB_GetCurrentMapID(), 0);
-	}
-	else if (args >= 1)
-	{  // Open map top for specified map
-		char specifiedMap[33];
-		GetCmdArg(1, specifiedMap, sizeof(specifiedMap));
-		DB_OpenMapTopModeMenu_FindMap(client, specifiedMap, 0);
-	}
-	return Plugin_Handled;
-}
-
-public Action CommandBMapTop(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args == 0)
-	{  // Open Bonus 1 top for current map
-		DB_OpenMapTopModeMenu(client, GOKZ_DB_GetCurrentMapID(), 1);
-	}
-	else if (args == 1)
-	{  // Open specified Bonus # top for current map
-		char argBonus[4];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_OpenMapTopModeMenu(client, GOKZ_DB_GetCurrentMapID(), bonus);
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
-	else if (args >= 2)
-	{  // Open specified bonus top for specified map
-		char argBonus[4], argMap[33];
-		GetCmdArg(1, argBonus, sizeof(argBonus));
-		GetCmdArg(2, argMap, sizeof(argMap));
-		int bonus = StringToInt(argBonus);
-		if (GOKZ_IsValidCourse(bonus, true))
-		{
-			DB_OpenMapTopModeMenu_FindMap(client, argMap, bonus);
-		}
-		else
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Invalid Bonus Number", argBonus);
-		}
-	}
 	return Plugin_Handled;
 }
 

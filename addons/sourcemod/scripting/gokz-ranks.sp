@@ -2,6 +2,7 @@
 
 #include <gokz/core>
 #include <gokz/localdb>
+#include <gokz/ranks>
 
 #pragma newdecls required
 #pragma semicolon 1
@@ -18,8 +19,11 @@ public Plugin myinfo =
 };
 
 char gC_CurrentMap[65];
+#define MAX_MAP_NAME_LENGTH 65
 
 #include "gokz-ranks/api.sp"
+
+#include "gokz-ranks/commands/maptop.sp"
 
 
 
@@ -27,6 +31,7 @@ char gC_CurrentMap[65];
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
 {
+	CreateNatives();
 	RegPluginLibrary("gokz-ranks");
 	return APLRes_Success;
 }
@@ -54,8 +59,7 @@ public void OnMapStart()
 
 // =====[ COMMANDS ]=====
 
-#define MAX_MAP_NAME_LENGTH 65
-static void GetCmdArgMapCourseOrCurrentMapMainCourse(int argnum, char[] mapName, int& course)
+void GetCmdArgMapCourseOrCurrentMapMainCourse(int argnum, char[] mapName, int& course)
 {
 	char buffer[MAX_MAP_NAME_LENGTH + 16];
 	GetCmdArg(argnum, buffer, sizeof(buffer));
@@ -143,6 +147,7 @@ void RegisterCommands()
 	RegConsoleCmd("sm_wr", CommandWR, "[KZ] Show course world record times in chat. Usage: !wr <map>,<course>");
 	RegConsoleCmd("sm_pb", CommandPB, "[KZ] Show course personal record times in chat. Usage: !pb <map>,<course> <player>");
 	RegConsoleCmd("sm_avg", CommandAVG, "[KZ] Show the average main course run time in chat. Usage !avg <map>,<course>");
+	RegConsoleCmd("sm_maptop", CommandMapTop, "[KZ] Open a menu showing the top course times of a map. Usage: !maptop <map>,<course>");
 }
 
 public Action CommandWR(int client, int args)
