@@ -5,7 +5,7 @@
 #define LEADERBOARD_NUB "50.GOKZ-LOCALRANKS.0.NUB"
 #define LEADERBOARD_PRO "50.GOKZ-LOCALRANKS.1.PRO"
 
-void GetMapTopLeaderboards(MapTopLeaderboardList lists)
+void GetMapTopLeaderboards(LeaderboardList lists)
 {
 	lists.AddLeaderboard(LEADERBOARD_NUB, "Local NUB");
 	lists.AddLeaderboard(LEADERBOARD_PRO, "Local PRO");

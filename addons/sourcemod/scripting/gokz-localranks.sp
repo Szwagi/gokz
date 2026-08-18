@@ -314,7 +314,7 @@ public void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int cour
 	DB_PrintAverage(client, mapName, course, mode);
 }
 
-public void GOKZ_RK_GetMapTopLeaderboards(MapTopLeaderboardList lists, int client, const char[] mapName, int course, int mode)
+public void GOKZ_RK_GetMapTopLeaderboards(LeaderboardList lists, int client, const char[] mapName, int course, int mode)
 {
 	GetMapTopLeaderboards(lists);
 }
@@ -322,4 +322,14 @@ public void GOKZ_RK_GetMapTopLeaderboards(MapTopLeaderboardList lists, int clien
 public void GOKZ_RK_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapName, int course, int mode)
 {
 	OpenMapTopLeaderboardMenu(info, client, mapName, course, mode);
+}
+
+public void GOKZ_RK_GetPlayerTopLeaderboards(LeaderboardList lists, int client, int mode)
+{
+	GetPlayerTopLeaderboards(lists);
+}
+
+public void GOKZ_RK_OpenPlayerTopLeaderboardMenu(const char[] info, int client, int mode)
+{
+	OpenPlayerTopLeaderboardMenu(info, client, mode);
 }

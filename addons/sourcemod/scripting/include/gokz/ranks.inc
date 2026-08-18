@@ -15,7 +15,7 @@ forward void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] m
 
 forward void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int course, int mode);
 
-methodmap MapTopLeaderboardList
+methodmap LeaderboardList
 {
 	public void AddLeaderboard(const char[] info, const char[] display)
 	{
@@ -35,11 +35,17 @@ methodmap MapTopLeaderboardList
 	}
 }
 
-forward void GOKZ_RK_GetMapTopLeaderboards(MapTopLeaderboardList lists, int client, const char[] mapName, int course, int mode);
+forward void GOKZ_RK_GetMapTopLeaderboards(LeaderboardList lists, int client, const char[] mapName, int course, int mode);
 
 forward void GOKZ_RK_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapName, int course, int mode);
 
+forward void GOKZ_RK_GetPlayerTopLeaderboards(LeaderboardList lists, int client, int mode);
+
+forward void GOKZ_RK_OpenPlayerTopLeaderboardMenu(const char[] info, int client, int mode);
+
 native void GOKZ_RK_OpenPreviousMapTopMenu(int client);
+
+native void GOKZ_RK_OpenPreviousPlayerTopMenu(int client);
 
 
 

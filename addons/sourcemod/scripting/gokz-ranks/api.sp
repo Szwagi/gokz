@@ -3,6 +3,8 @@ static GlobalForward H_PrintPBTimes;
 static GlobalForward H_PrintAverageTimes;
 static GlobalForward H_GetMapTopLeaderboards;
 static GlobalForward H_OpenMapTopLeaderboardMenu;
+static GlobalForward H_GetPlayerTopLeaderboards;
+static GlobalForward H_OpenPlayerTopLeaderboardMenu;
 
 
 
@@ -15,6 +17,8 @@ void CreateGlobalForwards()
 	H_PrintAverageTimes = new GlobalForward("GOKZ_RK_PrintAverageTimes", ET_Ignore, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_GetMapTopLeaderboards = new GlobalForward("GOKZ_RK_GetMapTopLeaderboards", ET_Ignore, Param_Cell, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_OpenMapTopLeaderboardMenu = new GlobalForward("GOKZ_RK_OpenMapTopLeaderboardMenu", ET_Ignore, Param_String, Param_Cell, Param_String, Param_Cell, Param_Cell);
+	H_GetPlayerTopLeaderboards = new GlobalForward("GOKZ_RK_GetPlayerTopLeaderboards", ET_Ignore, Param_Cell, Param_Cell, Param_Cell);
+	H_OpenPlayerTopLeaderboardMenu = new GlobalForward("GOKZ_RK_OpenPlayerTopLeaderboardMenu", ET_Ignore, Param_String, Param_Cell, Param_Cell);
 }
 
 void Call_PrintWRTimes(int client, const char[] mapName, int course, int mode)
@@ -48,7 +52,7 @@ void Call_PrintAverageTimes(int client, const char[] mapName, int course, int mo
 	Call_Finish();
 }
 
-void Call_GetMapTopLeaderboards(MapTopLeaderboardList lists, int client, const char[] mapName, int course, int mode)
+void Call_GetMapTopLeaderboards(LeaderboardList lists, int client, const char[] mapName, int course, int mode)
 {
 	Call_StartForward(H_GetMapTopLeaderboards);
 	Call_PushCell(lists);
@@ -70,6 +74,24 @@ void Call_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] 
 	Call_Finish();
 }
 
+void Call_GetPlayerTopLeaderboards(LeaderboardList lists, int client, int mode)
+{
+	Call_StartForward(H_GetPlayerTopLeaderboards);
+	Call_PushCell(lists);
+	Call_PushCell(client);
+	Call_PushCell(mode);
+	Call_Finish();
+}
+
+void Call_OpenPlayerTopLeaderboardMenu(const char[] info, int client, int mode)
+{
+	Call_StartForward(H_OpenPlayerTopLeaderboardMenu);
+	Call_PushString(info);
+	Call_PushCell(client);
+	Call_PushCell(mode);
+	Call_Finish();
+}
+
 
 
 // =====[ NATIVES ]=====
@@ -77,10 +99,17 @@ void Call_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] 
 void CreateNatives()
 {
 	CreateNative("GOKZ_RK_OpenPreviousMapTopMenu", Native_OpenPreviousMapTopMenu);
+	CreateNative("GOKZ_RK_OpenPreviousPlayerTopMenu", Native_OpenPreviousPlayerTopMenu);
 }
 
 public int Native_OpenPreviousMapTopMenu(Handle plugin, int numParams)
 {
 	OpenPreviousMapTopMenu(GetNativeCell(1));
+	return 0;
+}
+
+public int Native_OpenPreviousPlayerTopMenu(Handle plugin, int numParams)
+{
+	OpenPreviousPlayerTopMenu(GetNativeCell(1));
 	return 0;
 }

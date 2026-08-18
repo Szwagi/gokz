@@ -24,6 +24,7 @@ char gC_CurrentMap[65];
 #include "gokz-ranks/api.sp"
 
 #include "gokz-ranks/commands/maptop.sp"
+#include "gokz-ranks/commands/playertop.sp"
 
 
 
@@ -148,6 +149,7 @@ void RegisterCommands()
 	RegConsoleCmd("sm_pb", CommandPB, "[KZ] Show course personal record times in chat. Usage: !pb <map>,<course> <player>");
 	RegConsoleCmd("sm_avg", CommandAVG, "[KZ] Show the average main course run time in chat. Usage !avg <map>,<course>");
 	RegConsoleCmd("sm_maptop", CommandMapTop, "[KZ] Open a menu showing the top course times of a map. Usage: !maptop <map>,<course>");
+	RegConsoleCmd("sm_playertop", CommandPlayerTop, "[KZ] Open a menu showing the top players.");
 }
 
 public Action CommandWR(int client, int args)

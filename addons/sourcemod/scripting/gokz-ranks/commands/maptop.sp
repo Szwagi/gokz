@@ -84,7 +84,7 @@ void OpenMapTopLeaderboardListMenu(int client, const char[] mapName, int course,
 			gC_MapName[client], gI_Course[client], gC_ModeNames[gI_Mode[client]]);
 	}
 
-	Call_GetMapTopLeaderboards(view_as<MapTopLeaderboardList>(menu), client, mapName, course, mode);
+	Call_GetMapTopLeaderboards(view_as<LeaderboardList>(menu), client, mapName, course, mode);
 	if (menu.ItemCount == 0)
 	{
 		menu.AddItem("", "No leaderboards", ITEMDRAW_DISABLED);

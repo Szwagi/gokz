@@ -4,7 +4,6 @@ static float lastCommandTime[MAXPLAYERS + 1];
 
 void RegisterCommands()
 {
-	RegConsoleCmd("sm_top", CommandTop, "[KZ] Open a menu showing the top record holders.");
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
 	RegConsoleCmd("sm_rr", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
 	RegConsoleCmd("sm_latest", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
@@ -30,17 +29,6 @@ void RegisterCommands()
 	RegAdminCmd("sm_deletebestjump", CommandDeleteBestJump, ADMFLAG_ROOT, "[KZ] Remove the top jumpstat of a SteamID. Usage: !deletebestjump <STEAM_1:X:X> <mode> <jump type> <block?>");
 	RegAdminCmd("sm_deletealljumps", CommandDeleteAllJumps, ADMFLAG_ROOT, "[KZ] Remove all jumpstats of a SteamID. Usage: !deletealljumps <STEAM_1:X:X>");
 	RegAdminCmd("sm_deletejump", CommandDeleteJump, ADMFLAG_ROOT, "[KZ] Remove a jumpstat by it's id. Usage: !deletejump <id>");
-}
-
-public Action CommandTop(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	DisplayPlayerTopModeMenu(client);
-	return Plugin_Handled;
 }
 
 public Action CommandPC(int client, int args)
