@@ -473,6 +473,11 @@ SELECT j.JumpID, p.SteamID32, p.Alias, j.Block, j.Distance, j.Strafes, j.Sync, j
     ORDER BY j.Block DESC, j.Distance DESC \
     LIMIT %d";
 
+char sql_jumpstats_get_max_distance_and_max_block[] = "\
+SELECT MAX(Distance), MAX(CASE WHEN IsBlockJump THEN Block END) \
+    FROM Jumpstats \
+    WHERE SteamID32=%d AND JumpType=%d AND Mode=%d";
+
 char sql_jumpstats_getrecord[] = "\
 SELECT JumpID, Distance, Block \
     FROM \

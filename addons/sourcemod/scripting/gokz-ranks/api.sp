@@ -1,5 +1,6 @@
 static GlobalForward H_PrintWRTimes;
 static GlobalForward H_PrintPBTimes;
+static GlobalForward H_PrintPBJumpstats;
 static GlobalForward H_PrintAverageTimes;
 static GlobalForward H_GetMapTopLeaderboards;
 static GlobalForward H_OpenMapTopLeaderboardMenu;
@@ -14,6 +15,7 @@ void CreateGlobalForwards()
 {
 	H_PrintWRTimes = new GlobalForward("GOKZ_RK_PrintWRTimes", ET_Ignore, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_PrintPBTimes = new GlobalForward("GOKZ_RK_PrintPBTimes", ET_Ignore, Param_Cell, Param_Cell, Param_String, Param_Cell, Param_Cell);
+	H_PrintPBJumpstats = new GlobalForward("GOKZ_RK_PrintPBJumpstats", ET_Ignore, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
 	H_PrintAverageTimes = new GlobalForward("GOKZ_RK_PrintAverageTimes", ET_Ignore, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_GetMapTopLeaderboards = new GlobalForward("GOKZ_RK_GetMapTopLeaderboards", ET_Ignore, Param_Cell, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_OpenMapTopLeaderboardMenu = new GlobalForward("GOKZ_RK_OpenMapTopLeaderboardMenu", ET_Ignore, Param_String, Param_Cell, Param_String, Param_Cell, Param_Cell);
@@ -38,6 +40,16 @@ void Call_PrintPBTimes(int client, int steamAccountID, const char[] mapName, int
 	Call_PushCell(steamAccountID);
 	Call_PushString(mapName);
 	Call_PushCell(course);
+	Call_PushCell(mode);
+	Call_Finish();
+}
+
+void Call_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode)
+{
+	Call_StartForward(H_PrintPBJumpstats);
+	Call_PushCell(client);
+	Call_PushCell(steamAccountID);
+	Call_PushCell(jumpType);
 	Call_PushCell(mode);
 	Call_Finish();
 }

@@ -2,6 +2,7 @@
 
 #include <gokz/core>
 #include <gokz/localdb>
+#include <gokz/jumpstats>
 #include <gokz/ranks>
 
 #pragma newdecls required
@@ -25,6 +26,7 @@ char gC_CurrentMap[65];
 
 #include "gokz-ranks/commands/maptop.sp"
 #include "gokz-ranks/commands/playertop.sp"
+#include "gokz-ranks/commands/print_js.sp"
 
 
 
@@ -101,7 +103,7 @@ void GetCmdArgMapCourseOrCurrentMapMainCourse(int argnum, char[] mapName, int& c
 	}
 }
 
-static bool GetCmdArgTargetOrSelf(int argnum, int client, int& outTarget, bool nobots = true)
+bool GetCmdArgTargetOrSelf(int argnum, int client, int& outTarget, bool nobots = true)
 {
 	outTarget = client;
 	
@@ -150,6 +152,8 @@ void RegisterCommands()
 	RegConsoleCmd("sm_avg", CommandAVG, "[KZ] Show the average main course run time in chat. Usage !avg <map>,<course>");
 	RegConsoleCmd("sm_maptop", CommandMapTop, "[KZ] Open a menu showing the top course times of a map. Usage: !maptop <map>,<course>");
 	RegConsoleCmd("sm_playertop", CommandPlayerTop, "[KZ] Open a menu showing the top players.");
+
+	RegisterCommands_PrintJS();
 }
 
 public Action CommandWR(int client, int args)

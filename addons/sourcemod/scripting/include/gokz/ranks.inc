@@ -15,6 +15,8 @@ forward void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] m
 
 forward void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int course, int mode);
 
+forward void GOKZ_RK_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode);
+
 methodmap LeaderboardList
 {
 	public void AddLeaderboard(const char[] info, const char[] display)

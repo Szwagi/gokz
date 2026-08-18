@@ -314,6 +314,11 @@ public void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int cour
 	DB_PrintAverage(client, mapName, course, mode);
 }
 
+public void GOKZ_RK_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode)
+{
+	DB_PrintPBJumpstats(client, steamAccountID, jumpType, mode);
+}
+
 public void GOKZ_RK_GetMapTopLeaderboards(LeaderboardList lists, int client, const char[] mapName, int course, int mode)
 {
 	GetMapTopLeaderboards(lists);

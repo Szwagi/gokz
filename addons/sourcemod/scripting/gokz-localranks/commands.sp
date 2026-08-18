@@ -7,16 +7,6 @@ void RegisterCommands()
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
 	RegConsoleCmd("sm_rr", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
 	RegConsoleCmd("sm_latest", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
-
-	RegConsoleCmd("sm_ljpb", CommandLJPB, "[KZ] Show PB Long Jump in chat. Usage: !ljpb <jumper>");
-	RegConsoleCmd("sm_bhpb", CommandBHPB, "[KZ] Show PB Bunnyhop in chat. Usage: !bhpb <jumper>");
-	RegConsoleCmd("sm_lbhpb", CommandLBHPB, "[KZ] Show PB Lowpre Bunnyhop in chat. Usage: !lbhpb <jumper>");
-	RegConsoleCmd("sm_mbhpb", CommandMBHPB, "[KZ] Show PB Multi Bunnyhop in chat. Usage: !mbhpb <jumper>");
-	RegConsoleCmd("sm_wjpb", CommandWJPB, "[KZ] Show PB Weird Jump in chat. Usage: !wjpb <jumper>");
-	RegConsoleCmd("sm_lwjpb", CommandLWJPB, "[KZ] Show PB Lowpre Weird Jump in chat. Usage: !lwjpb <jumper>");
-	RegConsoleCmd("sm_lajpb", CommandLAJPB, "[KZ] Show PB Ladder Jump in chat. Usage: !lajpb <jumper>");
-	RegConsoleCmd("sm_lahpb", CommandLAHPB, "[KZ] Show PB Ladderhop in chat. Usage: !lahpb <jumper>");
-	RegConsoleCmd("sm_jbpb", CommandJBPB, "[KZ] Show PB Jumpbug in chat. Usage: !jbpb <jumper>");
 	RegConsoleCmd("sm_js", CommandJS, "[KZ] Open a menu showing jumpstat PBs. Usage: !js <jumper>");
 	RegConsoleCmd("sm_jumpstats", CommandJS, "[KZ] Open a menu showing jumpstat PBs. Usage: !jumpstats <jumper>");
 	RegConsoleCmd("sm_jstop", CommandJSTop, "[KZ] Open a menu showing the top jumpstats.");
@@ -68,60 +58,6 @@ public Action CommandUpdateMapPool(int client, int args)
 	return Plugin_Handled;
 }
 
-public Action CommandLJPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_LongJump);
-	return Plugin_Handled;
-}
-
-public Action CommandBHPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_Bhop);
-	return Plugin_Handled;
-}
-
-public Action CommandLBHPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_LowpreBhop);
-	return Plugin_Handled;
-}
-
-public Action CommandMBHPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_MultiBhop);
-	return Plugin_Handled;
-}
-
-public Action CommandWJPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_WeirdJump);
-	return Plugin_Handled;
-}
-
-public Action CommandLWJPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_LowpreWeirdJump);
-	return Plugin_Handled;
-}
-
-public Action CommandLAJPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_LadderJump);
-	return Plugin_Handled;
-}
-
-public Action CommandLAHPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_Ladderhop);
-	return Plugin_Handled;
-}
-
-public Action CommandJBPB(int client, int args)
-{
-	DisplayJumpstatRecordCommand(client, args, JumpType_Jumpbug);
-	return Plugin_Handled;
-}
-
 public Action CommandJS(int client, int args)
 {
 	if (IsSpammingCommands(client))
@@ -146,20 +82,6 @@ public Action CommandJSTop(int client, int args)
 {
 	DisplayJumpTopModeMenu(client);
 	return Plugin_Handled;
-}
-
-void DisplayJumpstatRecordCommand(int client, int args, int jumpType)
-{
-	if (args >= 1)
-	{
-		char argJumper[33];
-		GetCmdArg(1, argJumper, sizeof(argJumper));
-		DisplayJumpstatRecord(client, jumpType, argJumper);
-	}
-	else
-	{
-		DisplayJumpstatRecord(client, jumpType);
-	}
 }
 
 public Action CommandDeleteTime(int client, int args)
