@@ -45,9 +45,16 @@ forward void GOKZ_RK_GetPlayerTopLeaderboards(LeaderboardList lists, int client,
 
 forward void GOKZ_RK_OpenPlayerTopLeaderboardMenu(const char[] info, int client, int mode);
 
+forward void GOKZ_RK_GetRecentRecordsCategories(LeaderboardList lists, int client, int mode);
+
+forward void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mode);
+
 native void GOKZ_RK_OpenPreviousMapTopMenu(int client);
 
 native void GOKZ_RK_OpenPreviousPlayerTopMenu(int client);
+
+native void GOKZ_RK_OpenPreviousRecentRecordsMenu(int client);
+
 
 
 

@@ -5,8 +5,6 @@ static float lastCommandTime[MAXPLAYERS + 1];
 void RegisterCommands()
 {
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
-	RegConsoleCmd("sm_rr", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
-	RegConsoleCmd("sm_latest", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
 	RegConsoleCmd("sm_js", CommandJS, "[KZ] Open a menu showing jumpstat PBs. Usage: !js <jumper>");
 	RegConsoleCmd("sm_jumpstats", CommandJS, "[KZ] Open a menu showing jumpstat PBs. Usage: !jumpstats <jumper>");
 	RegConsoleCmd("sm_jstop", CommandJSTop, "[KZ] Open a menu showing the top jumpstats.");
@@ -38,17 +36,6 @@ public Action CommandPC(int client, int args)
 		GetCmdArg(1, argPlayer, sizeof(argPlayer));
 		DB_GetCompletion_FindPlayer(client, argPlayer, GOKZ_GetCoreOption(client, Option_Mode));
 	}
-	return Plugin_Handled;
-}
-
-public Action CommandRecentRecords(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	DisplayRecentRecordsModeMenu(client);
 	return Plugin_Handled;
 }
 

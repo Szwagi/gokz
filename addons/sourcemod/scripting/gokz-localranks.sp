@@ -338,3 +338,13 @@ public void GOKZ_RK_OpenPlayerTopLeaderboardMenu(const char[] info, int client, 
 {
 	OpenPlayerTopLeaderboardMenu(info, client, mode);
 }
+
+public void GOKZ_RK_GetRecentRecordsCategories(LeaderboardList lists, int client, int mode)
+{
+	GetRecentRecordsCategories(lists);
+}
+
+public void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mode)
+{
+	OpenRecentRecordsMenu(info, client, mode);
+}

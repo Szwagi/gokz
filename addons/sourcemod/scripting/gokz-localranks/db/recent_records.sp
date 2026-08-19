@@ -1,25 +1,34 @@
 /*
-	Opens the menu with a list of recently broken records for the given mode 
-	and time type.
+	Opens the menu with a list of recently broken records.
 */
 
 
+#define CATEGORY_NUB "50.GOKZ-LOCALRANKS.0.NUB"
+#define CATEGORY_PRO "50.GOKZ-LOCALRANKS.1.PRO"
 
-static int recentRecordsMode[MAXPLAYERS + 1];
-
-
-
-void DB_OpenRecentRecords(int client, int mode, int timeType)
+void GetRecentRecordsCategories(LeaderboardList lists)
 {
+	lists.AddLeaderboard(CATEGORY_NUB, "Local NUB");
+	lists.AddLeaderboard(CATEGORY_PRO, "Local PRO");
+}
+
+void OpenRecentRecordsMenu(const char[] info, int client, int mode)
+{
+	if (!StrEqual(info, LEADERBOARD_NUB) && !StrEqual(info, LEADERBOARD_PRO))
+	{
+		return;
+	}
+
 	char query[1024];
-	
+	int timeType = StrEqual(info, LEADERBOARD_NUB) ? TimeType_Nub : TimeType_Pro;
+
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
 	data.WriteCell(mode);
 	data.WriteCell(timeType);
-	
+
 	Transaction txn = SQL_CreateTransaction();
-	
+
 	switch (timeType)
 	{
 		case TimeType_Nub:FormatEx(query, sizeof(query), sql_getrecentrecords, mode, LR_PLAYER_TOP_CUTOFF);
@@ -27,110 +36,59 @@ void DB_OpenRecentRecords(int client, int mode, int timeType)
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenRecentRecords, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenRecentRecordsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_OpenRecentRecords(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+public void DB_TxnSuccess_OpenRecentRecordsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
+	char mapName[65+8], alias[MAX_NAME_LENGTH], buffer[256];
+
 	data.Reset();
 	int client = GetClientOfUserId(data.ReadCell());
 	int mode = data.ReadCell();
 	int timeType = data.ReadCell();
 	delete data;
-	
+
 	if (!IsValidClient(client))
 	{
 		return;
 	}
-	
-	// Check if there are any times
-	if (SQL_GetRowCount(results[0]) == 0)
-	{
-		switch (timeType)
-		{
-			case TimeType_Nub:GOKZ_PrintToChat(client, true, "%t", "No Times Found");
-			case TimeType_Pro:GOKZ_PrintToChat(client, true, "%t", "No Times Found (PRO)");
-		}
-		return;
-	}
-	
-	Menu menu = new Menu(MenuHandler_RecentRecordsSubmenu);
+
+	Menu menu = new Menu(MenuHandler_RecentRecordsMenu);
 	menu.Pagination = 5;
-	
-	// Set submenu title
-	menu.SetTitle("%T", "Recent Records Submenu - Title", client, 
-		gC_TimeTypeNames[timeType], gC_ModeNames[mode]);
-	
-	// Add submenu items
-	char display[256], mapName[64], playerName[33];
-	int course;
-	float runTime;
-	
+
+	menu.SetTitle("%T", "Recent Records Submenu - Title", client, gC_TimeTypeNames[timeType], gC_ModeNames[mode]);
+
 	while (SQL_FetchRow(results[0]))
 	{
 		SQL_FetchString(results[0], 0, mapName, sizeof(mapName));
-		course = SQL_FetchInt(results[0], 1);
-		SQL_FetchString(results[0], 3, playerName, sizeof(playerName));
-		runTime = GOKZ_DB_TimeIntToFloat(SQL_FetchInt(results[0], 4));
-		
-		if (course == 0)
+		int course = SQL_FetchInt(results[0], 1);
+		SQL_FetchString(results[0], 3, alias, sizeof(alias));
+		float runTime = GOKZ_DB_TimeIntToFloat(SQL_FetchInt(results[0], 4));
+
+		if (course != 0)
 		{
-			FormatEx(display, sizeof(display), "%s - %s (%s)", 
-				mapName, playerName, GOKZ_FormatTime(runTime));
+			Format(mapName, sizeof(mapName), "%s B%d", mapName, course);
 		}
-		else
-		{
-			FormatEx(display, sizeof(display), "%s B%d - %s (%s)", 
-				mapName, course, playerName, GOKZ_FormatTime(runTime));
-		}
+
+		FormatEx(buffer, sizeof(buffer), "%s - %s (%s)", mapName, alias, GOKZ_FormatTime(runTime));
 		
-		menu.AddItem(IntToStringEx(SQL_FetchInt(results[0], 2)), display, ITEMDRAW_DISABLED);
+		menu.AddItem("", buffer, ITEMDRAW_DISABLED);
 	}
-	
-	menu.Display(client, MENU_TIME_FOREVER);
-}
 
-
-
-// =====[ MENUS ]=====
-
-void DisplayRecentRecordsModeMenu(int client)
-{
-	Menu menu = new Menu(MenuHandler_RecentRecordsMode);
-	menu.SetTitle("%T", "Recent Records Mode Menu - Title", client);
-	GOKZ_MenuAddModeItems(client, menu, false);
-	menu.Display(client, MENU_TIME_FOREVER);
-}
-
-void DisplayRecentRecordsTimeTypeMenu(int client, int mode)
-{
-	recentRecordsMode[client] = mode;
-
-	Menu menu = new Menu(MenuHandler_RecentRecordsTimeType);
-	menu.SetTitle("%T", "Recent Records Menu - Title", client, gC_ModeNames[recentRecordsMode[client]]);
-	RecentRecordsTimeTypeAddItems(client, menu);
-	menu.Display(client, MENU_TIME_FOREVER);
-}
-
-static void RecentRecordsTimeTypeAddItems(int client, Menu menu)
-{
-	char display[32];
-	for (int timeType = 0; timeType < TIMETYPE_COUNT; timeType++)
+	if (menu.ItemCount == 0)
 	{
-		FormatEx(display, sizeof(display), "%T", "Recent Records Menu - Record Type", client, gC_TimeTypeNames[timeType]);
-		menu.AddItem("", display, ITEMDRAW_DEFAULT);
+		menu.AddItem("", "No times", ITEMDRAW_DISABLED);
 	}
+
+	menu.Display(client, MENU_TIME_FOREVER);
 }
 
-
-
-// =====[ MENU HANDLERS ]=====
-
-public int MenuHandler_RecentRecordsMode(Menu menu, MenuAction action, int param1, int param2)
+static int MenuHandler_RecentRecordsMenu(Menu menu, MenuAction action, int client, int param)
 {
-	if (action == MenuAction_Select)
+	if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{
-		DisplayRecentRecordsTimeTypeMenu(param1, param2);
+		GOKZ_RK_OpenPreviousRecentRecordsMenu(client);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -138,34 +96,3 @@ public int MenuHandler_RecentRecordsMode(Menu menu, MenuAction action, int param
 	}
 	return 0;
 }
-
-public int MenuHandler_RecentRecordsTimeType(Menu menu, MenuAction action, int param1, int param2)
-{
-	if (action == MenuAction_Select)
-	{
-		DB_OpenRecentRecords(param1, recentRecordsMode[param1], param2);
-	}
-	else if (action == MenuAction_Cancel && param2 == MenuCancel_Exit)
-	{
-		DisplayRecentRecordsModeMenu(param1);
-	}
-	else if (action == MenuAction_End)
-	{
-		delete menu;
-	}
-	return 0;
-}
-
-public int MenuHandler_RecentRecordsSubmenu(Menu menu, MenuAction action, int param1, int param2)
-{
-	// TODO Menu item info is course's MapCourseID, but is currently not used
-	if (action == MenuAction_Cancel && param2 == MenuCancel_Exit)
-	{
-		DisplayRecentRecordsTimeTypeMenu(param1, recentRecordsMode[param1]);
-	}
-	else if (action == MenuAction_End)
-	{
-		delete menu;
-	}
-	return 0;
-} 
