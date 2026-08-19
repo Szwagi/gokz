@@ -2,24 +2,24 @@
 	Opens a menu with top record holders of a time type and mode.
 */
 
-#define LEADERBOARD_NUB "50.GOKZ-LOCALRANKS.0.NUB"
-#define LEADERBOARD_PRO "50.GOKZ-LOCALRANKS.1.PRO"
+#define PLAYERTOP_CATEGORY_NUB "50.GOKZ-LOCALRANKS.0.NUB"
+#define PLAYERTOP_CATEGORY_PRO "50.GOKZ-LOCALRANKS.1.PRO"
 
-void GetPlayerTopLeaderboards(LeaderboardList lists)
+void GetPlayerTopCategories(CategoryList categories)
 {
-	lists.AddLeaderboard(LEADERBOARD_NUB, "Local NUB");
-	lists.AddLeaderboard(LEADERBOARD_PRO, "Local PRO");
+	categories.AddCategory(PLAYERTOP_CATEGORY_NUB, "Local NUB");
+	categories.AddCategory(PLAYERTOP_CATEGORY_PRO, "Local PRO");
 }
 
-void OpenPlayerTopLeaderboardMenu(const char[] info, int client, int mode)
+void OpenPlayerTopMenu(const char[] info, int client, int mode)
 {
-	if (!StrEqual(info, LEADERBOARD_NUB) && !StrEqual(info, LEADERBOARD_PRO))
+	if (!StrEqual(info, PLAYERTOP_CATEGORY_NUB) && !StrEqual(info, PLAYERTOP_CATEGORY_PRO))
 	{
 		return;
 	}
 
 	char query[1024];
-	int timeType = StrEqual(info, LEADERBOARD_NUB) ? TimeType_Nub : TimeType_Pro;
+	int timeType = StrEqual(info, PLAYERTOP_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
 
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
@@ -35,10 +35,10 @@ void OpenPlayerTopLeaderboardMenu(const char[] info, int client, int mode)
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenPlayerTopLeaderboardMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenPlayerTopMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_OpenPlayerTopLeaderboardMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+public void DB_TxnSuccess_OpenPlayerTopMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char alias[MAX_NAME_LENGTH], buffer[256];
 
@@ -53,7 +53,7 @@ public void DB_TxnSuccess_OpenPlayerTopLeaderboardMenu(Handle db, DataPack data,
 		return;
 	}
 
-	Menu menu = new Menu(MenuHandler_PlayerTopLeaderboardMenu);
+	Menu menu = new Menu(MenuHandler_PlayerTopMenu);
 	menu.Pagination = 5;
 
 	menu.SetTitle("%T", "Player Top Submenu - Title", client, LR_PLAYER_TOP_CUTOFF, gC_TimeTypeNames[timeType], gC_ModeNames[mode]);
@@ -78,7 +78,7 @@ public void DB_TxnSuccess_OpenPlayerTopLeaderboardMenu(Handle db, DataPack data,
 	menu.Display(client, MENU_TIME_FOREVER);
 }
 
-static int MenuHandler_PlayerTopLeaderboardMenu(Menu menu, MenuAction action, int client, int param)
+static int MenuHandler_PlayerTopMenu(Menu menu, MenuAction action, int client, int param)
 {
 	if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{

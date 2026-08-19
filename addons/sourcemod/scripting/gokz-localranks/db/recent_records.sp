@@ -3,24 +3,24 @@
 */
 
 
-#define CATEGORY_NUB "50.GOKZ-LOCALRANKS.0.NUB"
-#define CATEGORY_PRO "50.GOKZ-LOCALRANKS.1.PRO"
+#define RECENTRECORDS_CATEGORY_NUB "50.GOKZ-LOCALRANKS.0.NUB"
+#define RECENTRECORDS_CATEGORY_PRO "50.GOKZ-LOCALRANKS.1.PRO"
 
-void GetRecentRecordsCategories(LeaderboardList lists)
+void GetRecentRecordsCategories(CategoryList categories)
 {
-	lists.AddLeaderboard(CATEGORY_NUB, "Local NUB");
-	lists.AddLeaderboard(CATEGORY_PRO, "Local PRO");
+	categories.AddCategory(RECENTRECORDS_CATEGORY_NUB, "Local NUB");
+	categories.AddCategory(RECENTRECORDS_CATEGORY_PRO, "Local PRO");
 }
 
 void OpenRecentRecordsMenu(const char[] info, int client, int mode)
 {
-	if (!StrEqual(info, LEADERBOARD_NUB) && !StrEqual(info, LEADERBOARD_PRO))
+	if (!StrEqual(info, RECENTRECORDS_CATEGORY_NUB) && !StrEqual(info, RECENTRECORDS_CATEGORY_PRO))
 	{
 		return;
 	}
 
 	char query[1024];
-	int timeType = StrEqual(info, LEADERBOARD_NUB) ? TimeType_Nub : TimeType_Pro;
+	int timeType = StrEqual(info, RECENTRECORDS_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
 
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));

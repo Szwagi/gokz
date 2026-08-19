@@ -319,29 +319,29 @@ public void GOKZ_RK_PrintPBJumpstats(int client, int steamAccountID, int jumpTyp
 	DB_PrintPBJumpstats(client, steamAccountID, jumpType, mode);
 }
 
-public void GOKZ_RK_GetMapTopLeaderboards(LeaderboardList lists, int client, const char[] mapName, int course, int mode)
+public void GOKZ_RK_GetMapTopCategories(CategoryList categories, int client, const char[] mapName, int course, int mode)
 {
-	GetMapTopLeaderboards(lists);
+	GetMapTopCategories(categories);
 }
 
-public void GOKZ_RK_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapName, int course, int mode)
+public void GOKZ_RK_OpenMapTopMenu(const char[] info, int client, const char[] mapName, int course, int mode)
 {
-	OpenMapTopLeaderboardMenu(info, client, mapName, course, mode);
+	OpenMapTopMenu(info, client, mapName, course, mode);
 }
 
-public void GOKZ_RK_GetPlayerTopLeaderboards(LeaderboardList lists, int client, int mode)
+public void GOKZ_RK_GetPlayerTopCategories(CategoryList categories, int client, int mode)
 {
-	GetPlayerTopLeaderboards(lists);
+	GetPlayerTopCategories(categories);
 }
 
-public void GOKZ_RK_OpenPlayerTopLeaderboardMenu(const char[] info, int client, int mode)
+public void GOKZ_RK_OpenPlayerTopMenu(const char[] info, int client, int mode)
 {
-	OpenPlayerTopLeaderboardMenu(info, client, mode);
+	OpenPlayerTopMenu(info, client, mode);
 }
 
-public void GOKZ_RK_GetRecentRecordsCategories(LeaderboardList lists, int client, int mode)
+public void GOKZ_RK_GetRecentRecordsCategories(CategoryList categories, int client, int mode)
 {
-	GetRecentRecordsCategories(lists);
+	GetRecentRecordsCategories(categories);
 }
 
 public void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mode)

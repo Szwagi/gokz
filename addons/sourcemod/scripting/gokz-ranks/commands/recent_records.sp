@@ -39,7 +39,7 @@ void OpenRecentRecordsCategoryMenu(int client, int mode)
 	Menu menu = new Menu(MenuHandler_RecentRecordsCategoryMenu);
 	menu.SetTitle("%T", "Recent Records Menu - Title", client, gC_ModeNames[gI_Mode[client]]);
 
-	Call_GetRecentRecordsCategories(view_as<LeaderboardList>(menu), client, mode);
+	Call_GetRecentRecordsCategories(view_as<CategoryList>(menu), client, mode);
 	if (menu.ItemCount == 0)
 	{
 		menu.AddItem("", "No categories", ITEMDRAW_DISABLED);

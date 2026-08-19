@@ -23,7 +23,7 @@ static int MenuHandler_PlayerTopModeMenu(Menu menu, MenuAction action, int clien
 	if (action == MenuAction_Select)
 	{
 		int mode = param;
-		OpenPlayerTopLeaderboardListMenu(client, mode);
+		OpenPlayerTopCategoryMenu(client, mode);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -32,29 +32,29 @@ static int MenuHandler_PlayerTopModeMenu(Menu menu, MenuAction action, int clien
 	return 0;
 }
 
-void OpenPlayerTopLeaderboardListMenu(int client, int mode)
+void OpenPlayerTopCategoryMenu(int client, int mode)
 {
 	gI_Mode[client] = mode;
 
-	Menu menu = new Menu(MenuHandler_PlayerTopLeaderboardListMenu);
+	Menu menu = new Menu(MenuHandler_PlayerTopCategoryMenu);
 	menu.SetTitle("%T", "Player Top Menu - Title", client, gC_ModeNames[gI_Mode[client]]);
 
-	Call_GetPlayerTopLeaderboards(view_as<LeaderboardList>(menu), client, mode);
+	Call_GetPlayerTopCategories(view_as<CategoryList>(menu), client, mode);
 	if (menu.ItemCount == 0)
 	{
-		menu.AddItem("", "No leaderboards", ITEMDRAW_DISABLED);
+		menu.AddItem("", "No categories", ITEMDRAW_DISABLED);
 	}
 	
 	menu.Display(client, MENU_TIME_FOREVER);
 }
 
-static int MenuHandler_PlayerTopLeaderboardListMenu(Menu menu, MenuAction action, int client, int param)
+static int MenuHandler_PlayerTopCategoryMenu(Menu menu, MenuAction action, int client, int param)
 {
 	if (action == MenuAction_Select)
 	{
 		char info[64];
 		menu.GetItem(param, info, sizeof(info));
-		Call_OpenPlayerTopLeaderboardMenu(info, client, gI_Mode[client]);
+		Call_OpenPlayerTopMenu(info, client, gI_Mode[client]);
 	}
 	else if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{
@@ -69,5 +69,5 @@ static int MenuHandler_PlayerTopLeaderboardListMenu(Menu menu, MenuAction action
 
 void OpenPreviousPlayerTopMenu(int client)
 {
-	OpenPlayerTopLeaderboardListMenu(client, gI_Mode[client]);
+	OpenPlayerTopCategoryMenu(client, gI_Mode[client]);
 }

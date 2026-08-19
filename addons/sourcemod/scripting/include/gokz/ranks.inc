@@ -17,9 +17,9 @@ forward void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int cou
 
 forward void GOKZ_RK_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode);
 
-methodmap LeaderboardList
+methodmap CategoryList
 {
-	public void AddLeaderboard(const char[] info, const char[] display)
+	public void AddCategory(const char[] info, const char[] display)
 	{
 		char buffer[64];
 		Menu menu = view_as<Menu>(this);
@@ -37,15 +37,15 @@ methodmap LeaderboardList
 	}
 }
 
-forward void GOKZ_RK_GetMapTopLeaderboards(LeaderboardList lists, int client, const char[] mapName, int course, int mode);
+forward void GOKZ_RK_GetMapTopCategories(CategoryList categories, int client, const char[] mapName, int course, int mode);
 
-forward void GOKZ_RK_OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapName, int course, int mode);
+forward void GOKZ_RK_OpenMapTopMenu(const char[] info, int client, const char[] mapName, int course, int mode);
 
-forward void GOKZ_RK_GetPlayerTopLeaderboards(LeaderboardList lists, int client, int mode);
+forward void GOKZ_RK_GetPlayerTopCategories(CategoryList categories, int client, int mode);
 
-forward void GOKZ_RK_OpenPlayerTopLeaderboardMenu(const char[] info, int client, int mode);
+forward void GOKZ_RK_OpenPlayerTopMenu(const char[] info, int client, int mode);
 
-forward void GOKZ_RK_GetRecentRecordsCategories(LeaderboardList lists, int client, int mode);
+forward void GOKZ_RK_GetRecentRecordsCategories(CategoryList categories, int client, int mode);
 
 forward void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mode);
 

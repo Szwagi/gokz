@@ -2,24 +2,24 @@
 	Opens a menu with the top times for a map course and mode.
 */
 
-#define LEADERBOARD_NUB "50.GOKZ-LOCALRANKS.0.NUB"
-#define LEADERBOARD_PRO "50.GOKZ-LOCALRANKS.1.PRO"
+#define MAPTOP_CATEGORY_NUB "50.GOKZ-LOCALRANKS.0.NUB"
+#define MAPTOP_CATEGORY_PRO "50.GOKZ-LOCALRANKS.1.PRO"
 
-void GetMapTopLeaderboards(LeaderboardList lists)
+void GetMapTopCategories(CategoryList categories)
 {
-	lists.AddLeaderboard(LEADERBOARD_NUB, "Local NUB");
-	lists.AddLeaderboard(LEADERBOARD_PRO, "Local PRO");
+	categories.AddCategory(MAPTOP_CATEGORY_NUB, "Local NUB");
+	categories.AddCategory(MAPTOP_CATEGORY_PRO, "Local PRO");
 }
 
-void OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapName, int course, int mode)
+void OpenMapTopMenu(const char[] info, int client, const char[] mapName, int course, int mode)
 {
-	if (!StrEqual(info, LEADERBOARD_NUB) && !StrEqual(info, LEADERBOARD_PRO))
+	if (!StrEqual(info, MAPTOP_CATEGORY_NUB) && !StrEqual(info, MAPTOP_CATEGORY_PRO))
 	{
 		return;
 	}
 
 	char query[1024];
-	int timeType = StrEqual(info, LEADERBOARD_NUB) ? TimeType_Nub : TimeType_Pro;
+	int timeType = StrEqual(info, MAPTOP_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
 	
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
@@ -37,10 +37,10 @@ void OpenMapTopLeaderboardMenu(const char[] info, int client, const char[] mapNa
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenMapTopLeaderboardMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenMapTopMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_OpenMapTopLeaderboardMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+public void DB_TxnSuccess_OpenMapTopMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char mapName[65], alias[MAX_NAME_LENGTH], buffer[128];
 
@@ -57,7 +57,7 @@ public void DB_TxnSuccess_OpenMapTopLeaderboardMenu(Handle db, DataPack data, in
 		return;
 	}
 
-	Menu menu = new Menu(MenuHandler_MapTopLeaderboardMenu);
+	Menu menu = new Menu(MenuHandler_MapTopMenu);
 	menu.Pagination = 5;
 	
 	if (course == 0)
@@ -103,7 +103,7 @@ public void DB_TxnSuccess_OpenMapTopLeaderboardMenu(Handle db, DataPack data, in
 	menu.Display(client, MENU_TIME_FOREVER);
 }
 
-static int MenuHandler_MapTopLeaderboardMenu(Menu menu, MenuAction action, int client, int param)
+static int MenuHandler_MapTopMenu(Menu menu, MenuAction action, int client, int param)
 {
 	if (action == MenuAction_Select)
 	{

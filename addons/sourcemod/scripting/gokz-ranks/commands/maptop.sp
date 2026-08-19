@@ -56,7 +56,7 @@ static int MenuHandler_MapTopModeMenu(Menu menu, MenuAction action, int client, 
 	if (action == MenuAction_Select)
 	{
 		int mode = param;
-		OpenMapTopLeaderboardListMenu(client, gC_MapName[client], gI_Course[client], mode);
+		OpenMapTopCategoryMenu(client, gC_MapName[client], gI_Course[client], mode);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -65,13 +65,13 @@ static int MenuHandler_MapTopModeMenu(Menu menu, MenuAction action, int client, 
 	return 0;
 }
 
-void OpenMapTopLeaderboardListMenu(int client, const char[] mapName, int course, int mode)
+void OpenMapTopCategoryMenu(int client, const char[] mapName, int course, int mode)
 {
 	strcopy(gC_MapName[client], sizeof(gC_MapName[]), mapName);
 	gI_Course[client] = course;
 	gI_Mode[client] = mode;
 
-	Menu menu = new Menu(MenuHandler_MapTopLeaderboardListMenu);
+	Menu menu = new Menu(MenuHandler_MapTopCategoryMenu);
 
 	if (gI_Course[client] == 0)
 	{
@@ -84,7 +84,7 @@ void OpenMapTopLeaderboardListMenu(int client, const char[] mapName, int course,
 			gC_MapName[client], gI_Course[client], gC_ModeNames[gI_Mode[client]]);
 	}
 
-	Call_GetMapTopLeaderboards(view_as<LeaderboardList>(menu), client, mapName, course, mode);
+	Call_GetMapTopCategories(view_as<CategoryList>(menu), client, mapName, course, mode);
 	if (menu.ItemCount == 0)
 	{
 		menu.AddItem("", "No leaderboards", ITEMDRAW_DISABLED);
@@ -93,13 +93,13 @@ void OpenMapTopLeaderboardListMenu(int client, const char[] mapName, int course,
 	menu.Display(client, MENU_TIME_FOREVER);
 }
 
-static int MenuHandler_MapTopLeaderboardListMenu(Menu menu, MenuAction action, int client, int param)
+static int MenuHandler_MapTopCategoryMenu(Menu menu, MenuAction action, int client, int param)
 {
 	if (action == MenuAction_Select)
 	{
 		char info[64];
 		menu.GetItem(param, info, sizeof(info));
-		Call_OpenMapTopLeaderboardMenu(info, client, gC_MapName[client], gI_Course[client], gI_Mode[client]);
+		Call_OpenMapTopMenu(info, client, gC_MapName[client], gI_Course[client], gI_Mode[client]);
 	}
 	else if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{
@@ -114,5 +114,5 @@ static int MenuHandler_MapTopLeaderboardListMenu(Menu menu, MenuAction action, i
 
 void OpenPreviousMapTopMenu(int client)
 {
-	OpenMapTopLeaderboardListMenu(client, gC_MapName[client], gI_Course[client], gI_Mode[client]);
+	OpenMapTopCategoryMenu(client, gC_MapName[client], gI_Course[client], gI_Mode[client]);
 }
