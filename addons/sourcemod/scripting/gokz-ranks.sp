@@ -29,6 +29,7 @@ char gC_CurrentMap[65];
 #include "gokz-ranks/commands/playertop.sp"
 #include "gokz-ranks/commands/print_js.sp"
 #include "gokz-ranks/commands/recent_records.sp"
+#include "gokz-ranks/commands/display_js.sp"
 
 
 
@@ -156,6 +157,7 @@ void RegisterCommands()
 	RegConsoleCmd("sm_jumptop", CommandJumpTop, "[KZ] Open a menu showing the top jumpstats.");
 	RegConsoleCmd("sm_playertop", CommandPlayerTop, "[KZ] Open a menu showing the top players.");
 	RegConsoleCmd("sm_rr", CommandRecentRecords, "[KZ] Open a menu showing recently broken records.");
+	RegConsoleCmd("sm_js", CommandJumpStats, "[KZ] Open a menu showing jumpstat PBs. Usage: !js <player>");
 
 	RegisterCommands_PrintJS();
 }

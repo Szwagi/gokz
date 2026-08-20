@@ -358,3 +358,13 @@ public void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mod
 {
 	OpenRecentRecordsMenu(info, client, mode);
 }
+
+public void GOKZ_RK_GetJumpStatsCategories(CategoryList categories, int client, int mode)
+{
+	GetJumpStatsCategories(categories);
+}
+
+public void GOKZ_RK_OpenJumpStatsResultsMenu(const char[] category, int client, int steamAccountID, const char[] alias, int mode)
+{
+	OpenJumpStatsResultsMenu(category, client, steamAccountID, alias, mode);
+}

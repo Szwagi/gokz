@@ -53,6 +53,10 @@ forward void GOKZ_RK_GetRecentRecordsCategories(CategoryList categories, int cli
 
 forward void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mode);
 
+forward void GOKZ_RK_GetJumpStatsCategories(CategoryList categories, int client, int mode);
+
+forward void GOKZ_RK_OpenJumpStatsResultsMenu(const char[] category, int client, int steamAccountID, const char[] alias, int mode);
+
 native void GOKZ_RK_OpenPreviousMapTopMenu(int client);
 
 native void GOKZ_RK_OpenPreviousJumpTopMenu(int client);
@@ -61,6 +65,7 @@ native void GOKZ_RK_OpenPreviousPlayerTopMenu(int client);
 
 native void GOKZ_RK_OpenPreviousRecentRecordsMenu(int client);
 
+native void GOKZ_RK_OpenPreviousJumpStatsMenu(int client);
 
 
 

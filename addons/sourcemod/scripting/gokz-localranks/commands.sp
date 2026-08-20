@@ -5,8 +5,6 @@ static float lastCommandTime[MAXPLAYERS + 1];
 void RegisterCommands()
 {
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
-	RegConsoleCmd("sm_js", CommandJS, "[KZ] Open a menu showing jumpstat PBs. Usage: !js <jumper>");
-	RegConsoleCmd("sm_jumpstats", CommandJS, "[KZ] Open a menu showing jumpstat PBs. Usage: !jumpstats <jumper>");
 
 	RegAdminCmd("sm_updatemappool", CommandUpdateMapPool, ADMFLAG_ROOT, "[KZ] Update the ranked map pool with the list of maps in cfg/sourcemod/gokz/gokz-localranks-mappool.cfg.");
 	RegAdminCmd("sm_deletetime", CommandDeleteTime, ADMFLAG_ROOT, "[KZ] Remove a time by it's id. Usage: !deletetime <id>");
@@ -40,26 +38,6 @@ public Action CommandPC(int client, int args)
 public Action CommandUpdateMapPool(int client, int args)
 {
 	DB_UpdateRankedMapPool(client);
-	return Plugin_Handled;
-}
-
-public Action CommandJS(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args < 1)
-	{
-		DB_OpenJumpStatsModeMenu(client, GetSteamAccountID(client));
-	}
-	else if (args >= 1)
-	{
-		char argPlayer[MAX_NAME_LENGTH];
-		GetCmdArg(1, argPlayer, sizeof(argPlayer));
-		DB_OpenJumpStatsModeMenu_FindPlayer(client, argPlayer);
-	}
 	return Plugin_Handled;
 }
 
