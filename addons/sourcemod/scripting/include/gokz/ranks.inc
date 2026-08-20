@@ -41,6 +41,10 @@ forward void GOKZ_RK_GetMapTopCategories(CategoryList categories, int client, co
 
 forward void GOKZ_RK_OpenMapTopMenu(const char[] info, int client, const char[] mapName, int course, int mode);
 
+forward void GOKZ_RK_GetJumpTopCategories(CategoryList categories, int client, int mode, int jumpType);
+
+forward void GOKZ_RK_OpenJumpTopMenu(const char[] info, int client, int mode, int jumpType);
+
 forward void GOKZ_RK_GetPlayerTopCategories(CategoryList categories, int client, int mode);
 
 forward void GOKZ_RK_OpenPlayerTopMenu(const char[] info, int client, int mode);
@@ -50,6 +54,8 @@ forward void GOKZ_RK_GetRecentRecordsCategories(CategoryList categories, int cli
 forward void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mode);
 
 native void GOKZ_RK_OpenPreviousMapTopMenu(int client);
+
+native void GOKZ_RK_OpenPreviousJumpTopMenu(int client);
 
 native void GOKZ_RK_OpenPreviousPlayerTopMenu(int client);
 

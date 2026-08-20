@@ -329,6 +329,16 @@ public void GOKZ_RK_OpenMapTopMenu(const char[] info, int client, const char[] m
 	OpenMapTopMenu(info, client, mapName, course, mode);
 }
 
+public void GOKZ_RK_GetJumpTopCategories(CategoryList categories, int client, int mode, int jumpType)
+{
+	GetJumpTopCategories(categories);
+}
+
+public void GOKZ_RK_OpenJumpTopMenu(const char[] info, int client, int mode, int jumpType)
+{
+	OpenJumpTopMenu(info, client, mode, jumpType);
+}
+
 public void GOKZ_RK_GetPlayerTopCategories(CategoryList categories, int client, int mode)
 {
 	GetPlayerTopCategories(categories);

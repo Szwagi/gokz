@@ -4,6 +4,8 @@ static GlobalForward H_PrintPBJumpstats;
 static GlobalForward H_PrintAverageTimes;
 static GlobalForward H_GetMapTopCategories;
 static GlobalForward H_OpenMapTopMenu;
+static GlobalForward H_GetJumpTopCategories;
+static GlobalForward H_OpenJumpTopMenu;
 static GlobalForward H_GetPlayerTopCategories;
 static GlobalForward H_OpenPlayerTopMenu;
 static GlobalForward H_GetRecentRecordsCategories;
@@ -21,6 +23,8 @@ void CreateGlobalForwards()
 	H_PrintAverageTimes = new GlobalForward("GOKZ_RK_PrintAverageTimes", ET_Ignore, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_GetMapTopCategories = new GlobalForward("GOKZ_RK_GetMapTopCategories", ET_Ignore, Param_Cell, Param_Cell, Param_String, Param_Cell, Param_Cell);
 	H_OpenMapTopMenu = new GlobalForward("GOKZ_RK_OpenMapTopMenu", ET_Ignore, Param_String, Param_Cell, Param_String, Param_Cell, Param_Cell);
+	H_GetJumpTopCategories = new GlobalForward("GOKZ_RK_GetJumpTopCategories", ET_Ignore, Param_Cell, Param_Cell, Param_Cell, Param_Cell);
+	H_OpenJumpTopMenu = new GlobalForward("GOKZ_RK_OpenJumpTopMenu", ET_Ignore, Param_String, Param_Cell, Param_Cell, Param_Cell);
 	H_GetPlayerTopCategories = new GlobalForward("GOKZ_RK_GetPlayerTopCategories", ET_Ignore, Param_Cell, Param_Cell, Param_Cell);
 	H_OpenPlayerTopMenu = new GlobalForward("GOKZ_RK_OpenPlayerTopMenu", ET_Ignore, Param_String, Param_Cell, Param_Cell);
 	H_GetRecentRecordsCategories = new GlobalForward("GOKZ_RK_GetRecentRecordsCategories", ET_Ignore, Param_Cell, Param_Cell, Param_Cell);
@@ -90,6 +94,26 @@ void Call_OpenMapTopMenu(const char[] info, int client, const char[] mapName, in
 	Call_Finish();
 }
 
+void Call_GetJumpTopCategories(CategoryList categories, int client, int mode, int jumpType)
+{
+	Call_StartForward(H_GetJumpTopCategories);
+	Call_PushCell(categories);
+	Call_PushCell(client);
+	Call_PushCell(mode);
+	Call_PushCell(jumpType);
+	Call_Finish();
+}
+
+void Call_OpenJumpTopMenu(const char[] info, int client, int mode, int jumpType)
+{
+	Call_StartForward(H_OpenJumpTopMenu);
+	Call_PushString(info);
+	Call_PushCell(client);
+	Call_PushCell(mode);
+	Call_PushCell(jumpType);
+	Call_Finish();
+}
+
 void Call_GetPlayerTopCategories(CategoryList categories, int client, int mode)
 {
 	Call_StartForward(H_GetPlayerTopCategories);
@@ -133,6 +157,7 @@ void Call_OpenRecentRecordsMenu(const char[] info, int client, int mode)
 void CreateNatives()
 {
 	CreateNative("GOKZ_RK_OpenPreviousMapTopMenu", Native_OpenPreviousMapTopMenu);
+	CreateNative("GOKZ_RK_OpenPreviousJumpTopMenu", Native_OpenPreviousJumpTopMenu);
 	CreateNative("GOKZ_RK_OpenPreviousPlayerTopMenu", Native_OpenPreviousPlayerTopMenu);
 	CreateNative("GOKZ_RK_OpenPreviousRecentRecordsMenu", Native_OpenPreviousRecentRecordsMenu);
 }
@@ -140,6 +165,12 @@ void CreateNatives()
 public int Native_OpenPreviousMapTopMenu(Handle plugin, int numParams)
 {
 	OpenPreviousMapTopMenu(GetNativeCell(1));
+	return 0;
+}
+
+public int Native_OpenPreviousJumpTopMenu(Handle plugin, int numParams)
+{
+	OpenPreviousJumpTopMenu(GetNativeCell(1));
 	return 0;
 }
 

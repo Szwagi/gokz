@@ -7,8 +7,6 @@ void RegisterCommands()
 	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
 	RegConsoleCmd("sm_js", CommandJS, "[KZ] Open a menu showing jumpstat PBs. Usage: !js <jumper>");
 	RegConsoleCmd("sm_jumpstats", CommandJS, "[KZ] Open a menu showing jumpstat PBs. Usage: !jumpstats <jumper>");
-	RegConsoleCmd("sm_jstop", CommandJSTop, "[KZ] Open a menu showing the top jumpstats.");
-	RegConsoleCmd("sm_jumptop", CommandJSTop, "[KZ] Open a menu showing the top jumpstats.");
 
 	RegAdminCmd("sm_updatemappool", CommandUpdateMapPool, ADMFLAG_ROOT, "[KZ] Update the ranked map pool with the list of maps in cfg/sourcemod/gokz/gokz-localranks-mappool.cfg.");
 	RegAdminCmd("sm_deletetime", CommandDeleteTime, ADMFLAG_ROOT, "[KZ] Remove a time by it's id. Usage: !deletetime <id>");
@@ -62,12 +60,6 @@ public Action CommandJS(int client, int args)
 		GetCmdArg(1, argPlayer, sizeof(argPlayer));
 		DB_OpenJumpStatsModeMenu_FindPlayer(client, argPlayer);
 	}
-	return Plugin_Handled;
-}
-
-public Action CommandJSTop(int client, int args)
-{
-	DisplayJumpTopModeMenu(client);
 	return Plugin_Handled;
 }
 
