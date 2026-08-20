@@ -11,15 +11,15 @@ void GetMapTopCategories(CategoryList categories)
 	categories.AddCategory(MAPTOP_CATEGORY_PRO, "Local PRO");
 }
 
-void OpenMapTopMenu(const char[] info, int client, const char[] mapName, int course, int mode)
+void OpenMapTopResultsMenu(const char[] category, int client, const char[] mapName, int course, int mode)
 {
-	if (!StrEqual(info, MAPTOP_CATEGORY_NUB) && !StrEqual(info, MAPTOP_CATEGORY_PRO))
+	if (!StrEqual(category, MAPTOP_CATEGORY_NUB) && !StrEqual(category, MAPTOP_CATEGORY_PRO))
 	{
 		return;
 	}
 
 	char query[1024];
-	int timeType = StrEqual(info, MAPTOP_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
+	int timeType = StrEqual(category, MAPTOP_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
 	
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
@@ -37,10 +37,10 @@ void OpenMapTopMenu(const char[] info, int client, const char[] mapName, int cou
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenMapTopMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenMapTopResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_OpenMapTopMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+public void DB_TxnSuccess_OpenMapTopResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char mapName[65], alias[MAX_NAME_LENGTH], buffer[128];
 

@@ -2,12 +2,16 @@ static int gI_Mode[MAXPLAYERS + 1];
 
 Action CommandRecentRecords(int client, int args)
 {
-	OpenRecentRecordsModeMenu(client);
-
+	OpenRecentRecordsMenu(client);
 	return Plugin_Handled;
 }
 
-void OpenRecentRecordsModeMenu(int client)
+void OpenRecentRecordsMenu(int client)
+{
+	OpenRecentRecordsModeMenu(client);
+}
+
+static void OpenRecentRecordsModeMenu(int client)
 {
 	Menu menu = new Menu(MenuHandler_RecentRecordsModeMenu);
 	menu.Pagination = 5;
@@ -22,8 +26,8 @@ static int MenuHandler_RecentRecordsModeMenu(Menu menu, MenuAction action, int c
 {
 	if (action == MenuAction_Select)
 	{
-		int mode = param;
-		OpenRecentRecordsCategoryMenu(client, mode);
+		gI_Mode[client] = param;
+		OpenRecentRecordsCategoryMenu(client);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -32,14 +36,12 @@ static int MenuHandler_RecentRecordsModeMenu(Menu menu, MenuAction action, int c
 	return 0;
 }
 
-void OpenRecentRecordsCategoryMenu(int client, int mode)
+static void OpenRecentRecordsCategoryMenu(int client)
 {
-	gI_Mode[client] = mode;
-
 	Menu menu = new Menu(MenuHandler_RecentRecordsCategoryMenu);
 	menu.SetTitle("%T", "Recent Records Menu - Title", client, gC_ModeNames[gI_Mode[client]]);
 
-	Call_GetRecentRecordsCategories(view_as<CategoryList>(menu), client, mode);
+	Call_GetRecentRecordsCategories(view_as<CategoryList>(menu), client, gI_Mode[client]);
 	if (menu.ItemCount == 0)
 	{
 		menu.AddItem("", "No categories", ITEMDRAW_DISABLED);
@@ -52,9 +54,9 @@ static int MenuHandler_RecentRecordsCategoryMenu(Menu menu, MenuAction action, i
 {
 	if (action == MenuAction_Select)
 	{
-		char info[64];
-		menu.GetItem(param, info, sizeof(info));
-		Call_OpenRecentRecordsMenu(info, client, gI_Mode[client]);
+		char category[64];
+		menu.GetItem(param, category, sizeof(category));
+		Call_OpenRecentRecordsResultsMenu(category, client, gI_Mode[client]);
 	}
 	else if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{
@@ -69,5 +71,5 @@ static int MenuHandler_RecentRecordsCategoryMenu(Menu menu, MenuAction action, i
 
 void OpenPreviousRecentRecordsMenu(int client)
 {
-	OpenRecentRecordsCategoryMenu(client, gI_Mode[client]);
+	OpenRecentRecordsCategoryMenu(client);
 }

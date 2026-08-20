@@ -2,12 +2,16 @@ static int gI_Mode[MAXPLAYERS + 1];
 
 Action CommandPlayerTop(int client, int args)
 {
-	OpenPlayerTopModeMenu(client);
-
+	OpenPlayerTopMenu(client);
 	return Plugin_Handled;
 }
 
-void OpenPlayerTopModeMenu(int client)
+void OpenPlayerTopMenu(int client)
+{
+	OpenPlayerTopModeMenu(client);
+}
+
+static void OpenPlayerTopModeMenu(int client)
 {
 	Menu menu = new Menu(MenuHandler_PlayerTopModeMenu);
 	menu.Pagination = 5;
@@ -22,8 +26,8 @@ static int MenuHandler_PlayerTopModeMenu(Menu menu, MenuAction action, int clien
 {
 	if (action == MenuAction_Select)
 	{
-		int mode = param;
-		OpenPlayerTopCategoryMenu(client, mode);
+		gI_Mode[client] = param;
+		OpenPlayerTopCategoryMenu(client);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -32,14 +36,12 @@ static int MenuHandler_PlayerTopModeMenu(Menu menu, MenuAction action, int clien
 	return 0;
 }
 
-void OpenPlayerTopCategoryMenu(int client, int mode)
+static void OpenPlayerTopCategoryMenu(int client)
 {
-	gI_Mode[client] = mode;
-
 	Menu menu = new Menu(MenuHandler_PlayerTopCategoryMenu);
 	menu.SetTitle("%T", "Player Top Menu - Title", client, gC_ModeNames[gI_Mode[client]]);
 
-	Call_GetPlayerTopCategories(view_as<CategoryList>(menu), client, mode);
+	Call_GetPlayerTopCategories(view_as<CategoryList>(menu), client, gI_Mode[client]);
 	if (menu.ItemCount == 0)
 	{
 		menu.AddItem("", "No categories", ITEMDRAW_DISABLED);
@@ -52,9 +54,9 @@ static int MenuHandler_PlayerTopCategoryMenu(Menu menu, MenuAction action, int c
 {
 	if (action == MenuAction_Select)
 	{
-		char info[64];
-		menu.GetItem(param, info, sizeof(info));
-		Call_OpenPlayerTopMenu(info, client, gI_Mode[client]);
+		char category[64];
+		menu.GetItem(param, category, sizeof(category));
+		Call_OpenPlayerTopResultsMenu(category, client, gI_Mode[client]);
 	}
 	else if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{
@@ -69,5 +71,5 @@ static int MenuHandler_PlayerTopCategoryMenu(Menu menu, MenuAction action, int c
 
 void OpenPreviousPlayerTopMenu(int client)
 {
-	OpenPlayerTopCategoryMenu(client, gI_Mode[client]);
+	OpenPlayerTopCategoryMenu(client);
 }

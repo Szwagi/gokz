@@ -7,15 +7,15 @@ void GetJumpTopCategories(CategoryList categories)
 	categories.AddCategory(JUMPTOP_CATEGORY_BLOCKJUMPS, "Local Block Jumps");
 }
 
-void OpenJumpTopMenu(const char[] info, int client, int mode, int jumpType)
+void OpenJumpTopResultsMenu(const char[] category, int client, int mode, int jumpType)
 {
-	if (!StrEqual(info, JUMPTOP_CATEGORY_JUMPS) && !StrEqual(info, JUMPTOP_CATEGORY_BLOCKJUMPS))
+	if (!StrEqual(category, JUMPTOP_CATEGORY_JUMPS) && !StrEqual(category, JUMPTOP_CATEGORY_BLOCKJUMPS))
 	{
 		return;
 	}
 
 	char query[1024];
-	bool blockJumps = StrEqual(info, JUMPTOP_CATEGORY_BLOCKJUMPS);
+	bool blockJumps = StrEqual(category, JUMPTOP_CATEGORY_BLOCKJUMPS);
 
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
@@ -28,10 +28,10 @@ void OpenJumpTopMenu(const char[] info, int client, int mode, int jumpType)
 	FormatEx(query, sizeof(query), sql_jumpstats_gettop, jumpType, mode, blockJumps, jumpType, mode, blockJumps, JS_TOP_RECORD_COUNT);
 	txn.AddQuery(query);
 
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenJumpTopMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenJumpTopResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-static void DB_TxnSuccess_OpenJumpTopMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+static void DB_TxnSuccess_OpenJumpTopResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char alias[MAX_NAME_LENGTH], buffer[128];
 

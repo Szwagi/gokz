@@ -3,12 +3,16 @@ static int gI_JumpType[MAXPLAYERS + 1];
 
 Action CommandJumpTop(int client, int args)
 {
-	OpenJumpTopModeMenu(client);
-
+	OpenJumpTopMenu(client);
 	return Plugin_Handled;
 }
 
-void OpenJumpTopModeMenu(int client)
+void OpenJumpTopMenu(int client)
+{
+	OpenJumpTopModeMenu(client);
+}
+
+static void OpenJumpTopModeMenu(int client)
 {
 	Menu menu = new Menu(MenuHandler_JumpTopModeMenu);
 	menu.Pagination = 5;
@@ -23,8 +27,8 @@ static int MenuHandler_JumpTopModeMenu(Menu menu, MenuAction action, int client,
 {
 	if (action == MenuAction_Select)
 	{
-		int mode = param;
-		OpenJumpTopJumpTypeMenu(client, mode);
+		gI_Mode[client] = param;
+		OpenJumpTopJumpTypeMenu(client);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -33,10 +37,8 @@ static int MenuHandler_JumpTopModeMenu(Menu menu, MenuAction action, int client,
 	return 0;
 }
 
-void OpenJumpTopJumpTypeMenu(int client, int mode)
+static void OpenJumpTopJumpTypeMenu(int client)
 {
-	gI_Mode[client] = mode;
-
 	Menu menu = new Menu(MenuHandler_JumpTopJumpTypeMenu);
 	menu.SetTitle("%T", "Jump Top Type Menu - Title", client, gC_ModeNames[gI_Mode[client]]);
 
@@ -48,7 +50,7 @@ void OpenJumpTopJumpTypeMenu(int client, int mode)
 	menu.AddItem(IntToStringEx(JumpType_LadderJump), gC_JumpTypes[JumpType_LadderJump]);
 	menu.AddItem(IntToStringEx(JumpType_Ladderhop), gC_JumpTypes[JumpType_Ladderhop]);
 	menu.AddItem(IntToStringEx(JumpType_Jumpbug), gC_JumpTypes[JumpType_Jumpbug]);
-	if (mode == Mode_KZTimer)
+	if (gI_Mode[client] == Mode_KZTimer)
 	{
 		menu.AddItem(IntToStringEx(JumpType_LowpreBhop), gC_JumpTypes[JumpType_LowpreBhop]);
 		menu.AddItem(IntToStringEx(JumpType_LowpreWeirdJump), gC_JumpTypes[JumpType_LowpreWeirdJump]);
@@ -61,10 +63,10 @@ static int MenuHandler_JumpTopJumpTypeMenu(Menu menu, MenuAction action, int cli
 {
 	if (action == MenuAction_Select)
 	{
-		char buffer[8];
-		menu.GetItem(param, buffer, sizeof(buffer));
-		int jumpType = StringToInt(buffer);
-		OpenJumpTopCategoryMenu(client, gI_Mode[client], jumpType);
+		char jumpTypeStr[8];
+		menu.GetItem(param, jumpTypeStr, sizeof(jumpTypeStr));
+		gI_JumpType[client] = StringToInt(jumpTypeStr);
+		OpenJumpTopCategoryMenu(client);
 	}
 	else if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{
@@ -77,15 +79,12 @@ static int MenuHandler_JumpTopJumpTypeMenu(Menu menu, MenuAction action, int cli
 	return 0;
 }
 
-void OpenJumpTopCategoryMenu(int client, int mode, int jumpType)
+static void OpenJumpTopCategoryMenu(int client)
 {
-	gI_Mode[client] = mode;
-	gI_JumpType[client] = jumpType;
-
 	Menu menu = new Menu(MenuHandler_JumpTopCategoryMenu);
 	menu.SetTitle("%T", "Jump Top Block Type Menu - Title", client, gC_ModeNames[gI_Mode[client]], gC_JumpTypes[gI_JumpType[client]]);
 
-	Call_GetJumpTopCategories(view_as<CategoryList>(menu), client, mode, jumpType);
+	Call_GetJumpTopCategories(view_as<CategoryList>(menu), client, gI_Mode[client], gI_JumpType[client]);
 	if (menu.ItemCount == 0)
 	{
 		menu.AddItem("", "No categories", ITEMDRAW_DISABLED);
@@ -98,13 +97,13 @@ static int MenuHandler_JumpTopCategoryMenu(Menu menu, MenuAction action, int cli
 {
 	if (action == MenuAction_Select)
 	{
-		char info[64];
-		menu.GetItem(param, info, sizeof(info));
-		Call_OpenJumpTopMenu(info, client, gI_Mode[client], gI_JumpType[client]);
+		char category[64];
+		menu.GetItem(param, category, sizeof(category));
+		Call_OpenJumpTopResultsMenu(category, client, gI_Mode[client], gI_JumpType[client]);
 	}
 	else if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{
-		OpenJumpTopJumpTypeMenu(client, gI_Mode[client]);
+		OpenJumpTopJumpTypeMenu(client);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -115,5 +114,5 @@ static int MenuHandler_JumpTopCategoryMenu(Menu menu, MenuAction action, int cli
 
 void OpenPreviousJumpTopMenu(int client)
 {
-	OpenJumpTopCategoryMenu(client, gI_Mode[client], gI_JumpType[client]);
+	OpenJumpTopCategoryMenu(client);
 }

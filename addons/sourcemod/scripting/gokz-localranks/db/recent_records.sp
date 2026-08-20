@@ -12,15 +12,15 @@ void GetRecentRecordsCategories(CategoryList categories)
 	categories.AddCategory(RECENTRECORDS_CATEGORY_PRO, "Local PRO");
 }
 
-void OpenRecentRecordsMenu(const char[] info, int client, int mode)
+void OpenRecentRecordsResultsMenu(const char[] category, int client, int mode)
 {
-	if (!StrEqual(info, RECENTRECORDS_CATEGORY_NUB) && !StrEqual(info, RECENTRECORDS_CATEGORY_PRO))
+	if (!StrEqual(category, RECENTRECORDS_CATEGORY_NUB) && !StrEqual(category, RECENTRECORDS_CATEGORY_PRO))
 	{
 		return;
 	}
 
 	char query[1024];
-	int timeType = StrEqual(info, RECENTRECORDS_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
+	int timeType = StrEqual(category, RECENTRECORDS_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
 
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
@@ -36,10 +36,10 @@ void OpenRecentRecordsMenu(const char[] info, int client, int mode)
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenRecentRecordsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenRecentRecordsResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_OpenRecentRecordsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+public void DB_TxnSuccess_OpenRecentRecordsResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char mapName[65+8], alias[MAX_NAME_LENGTH], buffer[256];
 

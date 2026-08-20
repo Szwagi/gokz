@@ -26,14 +26,19 @@ static void FindMapCourse_OpenMapTopModeMenu(const char[] mapName, int course, D
 		return;
 	}
 
-	OpenMapTopModeMenu(client, mapName, course);
+	OpenMapTopMenu(client, mapName, course);
 }
 
-void OpenMapTopModeMenu(int client, const char[] mapName, int course)
+void OpenMapTopMenu(int client, const char[] mapName, int course)
 {
 	strcopy(gC_MapName[client], sizeof(gC_MapName[]), mapName);
 	gI_Course[client] = course;
 
+	OpenMapTopModeMenu(client);
+}
+
+static void OpenMapTopModeMenu(int client)
+{
 	Menu menu = new Menu(MenuHandler_MapTopModeMenu);
 	menu.Pagination = 5;
 
@@ -55,8 +60,8 @@ static int MenuHandler_MapTopModeMenu(Menu menu, MenuAction action, int client, 
 {
 	if (action == MenuAction_Select)
 	{
-		int mode = param;
-		OpenMapTopCategoryMenu(client, gC_MapName[client], gI_Course[client], mode);
+		gI_Mode[client] = param;
+		OpenMapTopCategoryMenu(client);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -65,12 +70,8 @@ static int MenuHandler_MapTopModeMenu(Menu menu, MenuAction action, int client, 
 	return 0;
 }
 
-void OpenMapTopCategoryMenu(int client, const char[] mapName, int course, int mode)
+static void OpenMapTopCategoryMenu(int client)
 {
-	strcopy(gC_MapName[client], sizeof(gC_MapName[]), mapName);
-	gI_Course[client] = course;
-	gI_Mode[client] = mode;
-
 	Menu menu = new Menu(MenuHandler_MapTopCategoryMenu);
 
 	if (gI_Course[client] == 0)
@@ -84,7 +85,7 @@ void OpenMapTopCategoryMenu(int client, const char[] mapName, int course, int mo
 			gC_MapName[client], gI_Course[client], gC_ModeNames[gI_Mode[client]]);
 	}
 
-	Call_GetMapTopCategories(view_as<CategoryList>(menu), client, mapName, course, mode);
+	Call_GetMapTopCategories(view_as<CategoryList>(menu), client, gC_MapName[client], gI_Course[client], gI_Mode[client]);
 	if (menu.ItemCount == 0)
 	{
 		menu.AddItem("", "No leaderboards", ITEMDRAW_DISABLED);
@@ -99,11 +100,11 @@ static int MenuHandler_MapTopCategoryMenu(Menu menu, MenuAction action, int clie
 	{
 		char info[64];
 		menu.GetItem(param, info, sizeof(info));
-		Call_OpenMapTopMenu(info, client, gC_MapName[client], gI_Course[client], gI_Mode[client]);
+		Call_OpenMapTopResultsMenu(info, client, gC_MapName[client], gI_Course[client], gI_Mode[client]);
 	}
 	else if (action == MenuAction_Cancel && param == MenuCancel_Exit)
 	{
-		OpenMapTopModeMenu(client, gC_MapName[client], gI_Course[client]);
+		OpenMapTopModeMenu(client);
 	}
 	else if (action == MenuAction_End)
 	{
@@ -114,5 +115,5 @@ static int MenuHandler_MapTopCategoryMenu(Menu menu, MenuAction action, int clie
 
 void OpenPreviousMapTopMenu(int client)
 {
-	OpenMapTopCategoryMenu(client, gC_MapName[client], gI_Course[client], gI_Mode[client]);
+	OpenMapTopCategoryMenu(client);
 }

@@ -11,15 +11,15 @@ void GetPlayerTopCategories(CategoryList categories)
 	categories.AddCategory(PLAYERTOP_CATEGORY_PRO, "Local PRO");
 }
 
-void OpenPlayerTopMenu(const char[] info, int client, int mode)
+void OpenPlayerTopResultsMenu(const char[] category, int client, int mode)
 {
-	if (!StrEqual(info, PLAYERTOP_CATEGORY_NUB) && !StrEqual(info, PLAYERTOP_CATEGORY_PRO))
+	if (!StrEqual(category, PLAYERTOP_CATEGORY_NUB) && !StrEqual(category, PLAYERTOP_CATEGORY_PRO))
 	{
 		return;
 	}
 
 	char query[1024];
-	int timeType = StrEqual(info, PLAYERTOP_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
+	int timeType = StrEqual(category, PLAYERTOP_CATEGORY_NUB) ? TimeType_Nub : TimeType_Pro;
 
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
@@ -35,10 +35,10 @@ void OpenPlayerTopMenu(const char[] info, int client, int mode)
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenPlayerTopMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenPlayerTopResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_OpenPlayerTopMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+public void DB_TxnSuccess_OpenPlayerTopResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char alias[MAX_NAME_LENGTH], buffer[256];
 

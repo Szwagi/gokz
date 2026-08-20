@@ -324,9 +324,9 @@ public void GOKZ_RK_GetMapTopCategories(CategoryList categories, int client, con
 	GetMapTopCategories(categories);
 }
 
-public void GOKZ_RK_OpenMapTopMenu(const char[] info, int client, const char[] mapName, int course, int mode)
+public void GOKZ_RK_OpenMapTopResultsMenu(const char[] category, int client, const char[] mapName, int course, int mode)
 {
-	OpenMapTopMenu(info, client, mapName, course, mode);
+	OpenMapTopResultsMenu(category, client, mapName, course, mode);
 }
 
 public void GOKZ_RK_GetJumpTopCategories(CategoryList categories, int client, int mode, int jumpType)
@@ -334,9 +334,9 @@ public void GOKZ_RK_GetJumpTopCategories(CategoryList categories, int client, in
 	GetJumpTopCategories(categories);
 }
 
-public void GOKZ_RK_OpenJumpTopMenu(const char[] info, int client, int mode, int jumpType)
+public void GOKZ_RK_OpenJumpTopResultsMenu(const char[] category, int client, int mode, int jumpType)
 {
-	OpenJumpTopMenu(info, client, mode, jumpType);
+	OpenJumpTopResultsMenu(category, client, mode, jumpType);
 }
 
 public void GOKZ_RK_GetPlayerTopCategories(CategoryList categories, int client, int mode)
@@ -344,9 +344,9 @@ public void GOKZ_RK_GetPlayerTopCategories(CategoryList categories, int client, 
 	GetPlayerTopCategories(categories);
 }
 
-public void GOKZ_RK_OpenPlayerTopMenu(const char[] info, int client, int mode)
+public void GOKZ_RK_OpenPlayerTopResultsMenu(const char[] category, int client, int mode)
 {
-	OpenPlayerTopMenu(info, client, mode);
+	OpenPlayerTopResultsMenu(category, client, mode);
 }
 
 public void GOKZ_RK_GetRecentRecordsCategories(CategoryList categories, int client, int mode)
@@ -354,9 +354,9 @@ public void GOKZ_RK_GetRecentRecordsCategories(CategoryList categories, int clie
 	GetRecentRecordsCategories(categories);
 }
 
-public void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mode)
+public void GOKZ_RK_OpenRecentRecordsResultsMenu(const char[] category, int client, int mode)
 {
-	OpenRecentRecordsMenu(info, client, mode);
+	OpenRecentRecordsResultsMenu(category, client, mode);
 }
 
 public void GOKZ_RK_GetJumpStatsCategories(CategoryList categories, int client, int mode)

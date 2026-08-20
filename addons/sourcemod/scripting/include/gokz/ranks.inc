@@ -19,7 +19,7 @@ forward void GOKZ_RK_PrintPBJumpstats(int client, int steamAccountID, int jumpTy
 
 methodmap CategoryList
 {
-	public void AddCategory(const char[] info, const char[] display)
+	public void AddCategory(const char[] category, const char[] display)
 	{
 		char buffer[64];
 		Menu menu = view_as<Menu>(this);
@@ -27,31 +27,31 @@ methodmap CategoryList
 		for (int i = 0; i < count; i++)
 		{
 			menu.GetItem(i, buffer, sizeof(buffer));
-			if (strcmp(info, buffer) < 0)
+			if (strcmp(category, buffer) < 0)
 			{
-				menu.InsertItem(i, info, display);
+				menu.InsertItem(i, category, display);
 				return;
 			}
 		}
-		menu.AddItem(info, display);
+		menu.AddItem(category, display);
 	}
 }
 
 forward void GOKZ_RK_GetMapTopCategories(CategoryList categories, int client, const char[] mapName, int course, int mode);
 
-forward void GOKZ_RK_OpenMapTopMenu(const char[] info, int client, const char[] mapName, int course, int mode);
+forward void GOKZ_RK_OpenMapTopResultsMenu(const char[] category, int client, const char[] mapName, int course, int mode);
 
 forward void GOKZ_RK_GetJumpTopCategories(CategoryList categories, int client, int mode, int jumpType);
 
-forward void GOKZ_RK_OpenJumpTopMenu(const char[] info, int client, int mode, int jumpType);
+forward void GOKZ_RK_OpenJumpTopResultsMenu(const char[] category, int client, int mode, int jumpType);
 
 forward void GOKZ_RK_GetPlayerTopCategories(CategoryList categories, int client, int mode);
 
-forward void GOKZ_RK_OpenPlayerTopMenu(const char[] info, int client, int mode);
+forward void GOKZ_RK_OpenPlayerTopResultsMenu(const char[] category, int client, int mode);
 
 forward void GOKZ_RK_GetRecentRecordsCategories(CategoryList categories, int client, int mode);
 
-forward void GOKZ_RK_OpenRecentRecordsMenu(const char[] info, int client, int mode);
+forward void GOKZ_RK_OpenRecentRecordsResultsMenu(const char[] category, int client, int mode);
 
 forward void GOKZ_RK_GetJumpStatsCategories(CategoryList categories, int client, int mode);
 
