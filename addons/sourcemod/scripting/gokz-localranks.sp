@@ -14,7 +14,6 @@
 
 #undef REQUIRE_EXTENSIONS
 #undef REQUIRE_PLUGIN
-#include <gokz/global>
 #include <gokz/jumpstats>
 #include <gokz/replays>
 
@@ -32,7 +31,6 @@ public Plugin myinfo =
 	url = GOKZ_SOURCE_URL
 };
 
-bool gB_GOKZGlobal;
 Database gH_DB = null;
 DatabaseType g_DBType = DatabaseType_None;
 bool gB_RecordExistsCache[GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COUNT];
@@ -97,8 +95,6 @@ public void OnPluginStart()
 
 public void OnAllPluginsLoaded()
 {
-	gB_GOKZGlobal = LibraryExists("gokz-global");
-	
 	gH_DB = GOKZ_DB_GetDatabase();
 	if (gH_DB != null)
 	{
@@ -128,16 +124,6 @@ public void OnAllPluginsLoaded()
 			GOKZ_DB_OnClientSetup(i, GetSteamAccountID(i), GOKZ_DB_IsCheater(i));
 		}
 	}
-}
-
-public void OnLibraryAdded(const char[] name)
-{
-	gB_GOKZGlobal = gB_GOKZGlobal || StrEqual(name, "gokz-global");
-}
-
-public void OnLibraryRemoved(const char[] name)
-{
-	gB_GOKZGlobal = gB_GOKZGlobal && !StrEqual(name, "gokz-global");
 }
 
 
