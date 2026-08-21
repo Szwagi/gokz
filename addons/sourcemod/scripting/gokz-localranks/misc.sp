@@ -4,26 +4,6 @@
 
 
 
-// =====[ COMPLETION MVP STARS ]=====
-
-void CompletionMVPStarsUpdate(int client)
-{
-	DB_GetCompletion(client, GetSteamAccountID(client), GOKZ_GetDefaultMode(), false);
-}
-
-void CompletionMVPStarsUpdateAll()
-{
-	for (int client = 1; client <= MaxClients; client++)
-	{
-		if (IsClientInGame(client) && !IsFakeClient(client))
-		{
-			CompletionMVPStarsUpdate(client);
-		}
-	}
-}
-
-
-
 // =====[ ANNOUNCEMENTS ]=====
 
 void PrecacheAnnouncementSounds()

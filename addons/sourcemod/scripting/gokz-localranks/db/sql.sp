@@ -65,13 +65,6 @@ SELECT Alias \
     FROM Players \
     WHERE SteamID32=%d";
 
-char sql_players_searchbyalias[] = "\
-SELECT SteamID32, Alias \
-    FROM Players \
-    WHERE Players.Cheater=0 AND LOWER(Alias) LIKE '%%%s%%' \
-    ORDER BY (LOWER(Alias)='%s') DESC, LastPlayed DESC \
-    LIMIT 1";
-
 char sqlite_players_insert[] = "\
 INSERT OR IGNORE INTO Players (Alias, Country, IP, SteamID32, LastPlayed) \
     VALUES ('%s', '%s', '%s', %d, CURRENT_TIMESTAMP)";
@@ -294,50 +287,6 @@ SELECT COUNT(DISTINCT Times.SteamID32) \
     INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
     WHERE Players.Cheater=0 AND Maps.Name='%s' \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0";
-
-char sql_getcount_maincourses[] = "\
-SELECT COUNT(*) \
-    FROM MapCourses \
-    INNER JOIN Maps ON Maps.MapID=MapCourses.MapID \
-    WHERE Maps.InRankedPool=1 AND MapCourses.Course=0";
-
-char sql_getcount_maincoursescompleted[] = "\
-SELECT COUNT(DISTINCT Times.MapCourseID) \
-    FROM Times \
-    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
-    INNER JOIN Maps ON Maps.MapID=MapCourses.MapID \
-    WHERE Maps.InRankedPool=1 AND MapCourses.Course=0 \
-    AND Times.SteamID32=%d AND Times.Mode=%d";
-
-char sql_getcount_maincoursescompletedpro[] = "\
-SELECT COUNT(DISTINCT Times.MapCourseID) \
-    FROM Times \
-    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
-    INNER JOIN Maps ON Maps.MapID=MapCourses.MapID \
-    WHERE Maps.InRankedPool=1 AND MapCourses.Course=0 \
-    AND Times.SteamID32=%d AND Times.Mode=%d AND Times.Teleports=0";
-
-char sql_getcount_bonuses[] = "\
-SELECT COUNT(*) \
-    FROM MapCourses \
-    INNER JOIN Maps ON Maps.MapID=MapCourses.MapID \
-    WHERE Maps.InRankedPool=1 AND MapCourses.Course>0";
-
-char sql_getcount_bonusescompleted[] = "\
-SELECT COUNT(DISTINCT Times.MapCourseID) \
-    FROM Times \
-    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
-    INNER JOIN Maps ON Maps.MapID=MapCourses.MapID \
-    WHERE Maps.InRankedPool=1 AND MapCourses.Course>0 \
-    AND Times.SteamID32=%d AND Times.Mode=%d";
-
-char sql_getcount_bonusescompletedpro[] = "\
-SELECT COUNT(DISTINCT Times.MapCourseID) \
-    FROM Times \
-    INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
-    INNER JOIN Maps ON Maps.MapID=MapCourses.MapID \
-    WHERE Maps.InRankedPool=1 AND MapCourses.Course>0 \
-    AND Times.SteamID32=%d AND Times.Mode=%d AND Times.Teleports=0";
 
 char sql_gettopplayers[] = "\
 SELECT Players.SteamID32, Players.Alias, COUNT(*) AS RecordCount \

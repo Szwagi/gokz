@@ -54,7 +54,6 @@ int gI_PBJSCache[MAXPLAYERS + 1][MODE_COUNT][JUMPTYPE_COUNT][JUMPSTATDB_CACHE_CO
 #include "gokz-localranks/db/cache_pbs.sp"
 #include "gokz-localranks/db/cache_records.sp"
 #include "gokz-localranks/db/create_tables.sp"
-#include "gokz-localranks/db/get_completion.sp"
 #include "gokz-localranks/db/js_top.sp"
 #include "gokz-localranks/db/map_top.sp"
 #include "gokz-localranks/db/player_top.sp"
@@ -100,7 +99,6 @@ public void OnAllPluginsLoaded()
 	{
 		g_DBType = GOKZ_DB_GetDatabaseType();
 		DB_CreateTables();
-		CompletionMVPStarsUpdateAll();
 	}
 	
 	if (GOKZ_DB_IsMapSetUp())
@@ -158,7 +156,6 @@ public void GOKZ_DB_OnClientSetup(int client, int steamID, bool cheater)
 	if (GOKZ_DB_IsMapSetUp())
 	{
 		DB_CachePBs(client, steamID);
-		CompletionMVPStarsUpdate(client);
 	}
 
 	DB_CacheJSPBs(client, steamID);
@@ -201,11 +198,6 @@ public void GOKZ_LR_OnTimeProcessed(
 	
 	AnnounceNewTime(client, course, mode, runTime, teleportsUsed, firstTime, pbDiff, rank, maxRank, firstTimePro, pbDiffPro, rankPro, maxRankPro);
 	
-	if (mode == GOKZ_GetDefaultMode() && firstTimePro)
-	{
-		CompletionMVPStarsUpdate(client);
-	}
-	
 	// If new PB, update PB cache
 	if (firstTime || firstTimePro || pbDiff < 0.0 || pbDiffPro < 0.0)
 	{
@@ -243,7 +235,6 @@ public void GOKZ_DB_OnDatabaseConnect(DatabaseType DBType)
 	gH_DB = GOKZ_DB_GetDatabase();
 	g_DBType = DBType;
 	DB_CreateTables();
-	CompletionMVPStarsUpdateAll();
 }
 
 public void GOKZ_DB_OnMapSetup(int mapID)

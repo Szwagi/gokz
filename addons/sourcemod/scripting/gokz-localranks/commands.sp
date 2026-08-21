@@ -1,11 +1,5 @@
-static float lastCommandTime[MAXPLAYERS + 1];
-
-
-
 void RegisterCommands()
 {
-	RegConsoleCmd("sm_pc", CommandPC, "[KZ] Show course completion in chat. Usage: !pc <player>");
-
 	RegAdminCmd("sm_updatemappool", CommandUpdateMapPool, ADMFLAG_ROOT, "[KZ] Update the ranked map pool with the list of maps in cfg/sourcemod/gokz/gokz-localranks-mappool.cfg.");
 	RegAdminCmd("sm_deletetime", CommandDeleteTime, ADMFLAG_ROOT, "[KZ] Remove a time by it's id. Usage: !deletetime <id>");
 	RegAdminCmd("sm_setcheater", CommandSetCheater, ADMFLAG_ROOT, "[KZ] Set a SteamID as a cheater. Usage: !setcheater <STEAM_1:X:X>");
@@ -13,26 +7,6 @@ void RegisterCommands()
 	RegAdminCmd("sm_deletebestjump", CommandDeleteBestJump, ADMFLAG_ROOT, "[KZ] Remove the top jumpstat of a SteamID. Usage: !deletebestjump <STEAM_1:X:X> <mode> <jump type> <block?>");
 	RegAdminCmd("sm_deletealljumps", CommandDeleteAllJumps, ADMFLAG_ROOT, "[KZ] Remove all jumpstats of a SteamID. Usage: !deletealljumps <STEAM_1:X:X>");
 	RegAdminCmd("sm_deletejump", CommandDeleteJump, ADMFLAG_ROOT, "[KZ] Remove a jumpstat by it's id. Usage: !deletejump <id>");
-}
-
-public Action CommandPC(int client, int args)
-{
-	if (IsSpammingCommands(client))
-	{
-		return Plugin_Handled;
-	}
-
-	if (args < 1)
-	{
-		DB_GetCompletion(client, GetSteamAccountID(client), GOKZ_GetCoreOption(client, Option_Mode), true);
-	}
-	else if (args >= 1)
-	{  // Print record times for specified map and their current mode
-		char argPlayer[MAX_NAME_LENGTH];
-		GetCmdArg(1, argPlayer, sizeof(argPlayer));
-		DB_GetCompletion_FindPlayer(client, argPlayer, GOKZ_GetCoreOption(client, Option_Mode));
-	}
-	return Plugin_Handled;
 }
 
 public Action CommandUpdateMapPool(int client, int args)
@@ -212,26 +186,4 @@ public Action CommandDeleteJump(int client, int args)
 	DB_DeleteJump(client, jumpID);
 
 	return Plugin_Handled;
-}
-
-
-
-// =====[ PRIVATE ]=====
-
-bool IsSpammingCommands(int client, bool printMessage = true)
-{
-	float currentTime = GetEngineTime();
-	float timeSinceLastCommand = currentTime - lastCommandTime[client];
-	if (timeSinceLastCommand < LR_COMMAND_COOLDOWN)
-	{
-		if (printMessage)
-		{
-			GOKZ_PrintToChat(client, true, "%t", "Please Wait Before Using Command", LR_COMMAND_COOLDOWN - timeSinceLastCommand + 0.1);
-		}
-		return true;
-	}
-
-	// Not spamming commands - all good!
-	lastCommandTime[client] = currentTime;
-	return false;
 }
