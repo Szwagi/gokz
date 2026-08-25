@@ -237,11 +237,11 @@ public Action Timer_EndRecording(Handle timer, DataPack data)
 	runningRunBreatherTimer[client] = INVALID_HANDLE;
 	postRunRecording[client] = false;
 
-	if (gB_GOKZLocalDB && GOKZ_DB_IsCheater(client))
-	{
-		// Replay might be submitted globally, but will not be saved locally.
-		saveState = ReplaySave_Temp;
-	}
+	// if (gB_GOKZLocalDB && GOKZ_DB_IsCheater(client))
+	// {
+	// 	// Replay might be submitted globally, but will not be saved locally.
+	// 	saveState = ReplaySave_Temp;
+	// }
 	
 	char path[PLATFORM_MAX_PATH];
 	if (SaveRecordingOfRun(path, client, course, time, teleportsUsed, saveState == ReplaySave_Temp))
@@ -279,52 +279,6 @@ void GOKZ_OnCountedTeleport_Recording(int client)
 	}
 
 	isTeleportTick[client] = true;
-}
-
-void GOKZ_LR_OnRecordMissed_Recording(int client, int recordType)
-{
-	if (replaySaveState[client] == ReplaySave_Disabled)
-	{
-		return;
-	}
-	// If missed PRO record or both records, then can no longer beat a server record
-	if (recordType == RecordType_NubAndPro || recordType == RecordType_Pro)
-	{
-		replaySaveState[client] = ReplaySave_Temp;
-	}
-
-	// If on a NUB run and missed NUB record, then can no longer beat a server record
-	// Otherwise wait to see if they teleport before stopping the recording
-	if (recordType == RecordType_Nub)
-	{
-		if (GOKZ_GetTeleportCount(client) > 0)
-		{
-			replaySaveState[client] = ReplaySave_Temp;
-		}
-	}
-}
-
-public void GOKZ_LR_OnPBMissed(int client, float pbTime, int course, int mode, int style, int recordType)
-{
-	if (replaySaveState[client] == ReplaySave_Disabled)
-	{
-		return;
-	}
-	// If missed PRO record or both records, then can no longer beat PB
-	if (recordType == RecordType_NubAndPro || recordType == RecordType_Pro)
-	{
-		replaySaveState[client] = ReplaySave_Disabled;
-	}
-
-	// If on a NUB run and missed NUB record, then can no longer beat PB
-	// Otherwise wait to see if they teleport before stopping the recording
-	if (recordType == RecordType_Nub)
-	{
-		if (GOKZ_GetTeleportCount(client) > 0)
-		{
-			replaySaveState[client] = ReplaySave_Disabled;
-		}
-	}
 }
 
 void GOKZ_AC_OnPlayerSuspected_Recording(int client, ACReason reason)

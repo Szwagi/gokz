@@ -1,10 +1,4 @@
-/*
-	Gets the average personal best time of a course.
-*/
-
-
-
-void DB_PrintAverage(int client, const char[] mapName, int course, int mode)
+void PrintAverageTimes(int client, const char[] mapName, int course, int mode)
 {
 	char query[1024];
 	
@@ -23,10 +17,10 @@ void DB_PrintAverage(int client, const char[] mapName, int course, int mode)
 	FormatEx(query, sizeof(query), sql_getaverage_pro_name, mapName, course, mode);
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_PrintAverage, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_PrintAverage, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_PrintAverage(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+static void DB_TxnSuccess_PrintAverage(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char mapName[65];
 

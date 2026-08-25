@@ -33,44 +33,37 @@ public Plugin myinfo =
 
 Database gH_DB = null;
 DatabaseType g_DBType = DatabaseType_None;
-bool gB_RecordExistsCache[GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COUNT];
-float gF_RecordTimesCache[GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COUNT];
-bool gB_RecordMissed[MAXPLAYERS + 1][TIMETYPE_COUNT];
-bool gB_PBExistsCache[MAXPLAYERS + 1][GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COUNT];
-float gF_PBTimesCache[MAXPLAYERS + 1][GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COUNT];
-bool gB_PBMissed[MAXPLAYERS + 1][TIMETYPE_COUNT];
+char gC_CurrentMap[65];
 char gC_BeatRecordSound[256];
-bool gB_ClientSetUp[MAXPLAYERS + 1];
-bool gB_Cheater[MAXPLAYERS + 1];
+
+float gF_PBTimesCache[MAXPLAYERS + 1][GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COUNT];
 int gI_PBJSCache[MAXPLAYERS + 1][MODE_COUNT][JUMPTYPE_COUNT][JUMPSTATDB_CACHE_COUNT];
 
+#include "gokz-localranks/db/sql.sp"
 
 #include "gokz-localranks/api.sp"
 #include "gokz-localranks/commands.sp"
 #include "gokz-localranks/misc.sp"
+#include "gokz-localranks/missed_pb_time_tracking.sp"
+#include "gokz-localranks/open_jump_top.sp"
+#include "gokz-localranks/open_map_top.sp"
+#include "gokz-localranks/open_player_top.sp"
+#include "gokz-localranks/print_pb_jumpstats.sp"
+#include "gokz-localranks/print_pb_times.sp"
+#include "gokz-localranks/print_average_times.sp"
+#include "gokz-localranks/open_jump_stats.sp"
+#include "gokz-localranks/upsert_player.sp"
+#include "gokz-localranks/create_tables.sp"
+#include "gokz-localranks/print_wr_times.sp"
+#include "gokz-localranks/open_recent_records.sp"
+#include "gokz-localranks/insert_time.sp"
+#include "gokz-localranks/delete_time.sp"
+#include "gokz-localranks/set_cheater.sp"
+#include "gokz-localranks/insert_jump_stat.sp"
+#include "gokz-localranks/delete_jump_stat.sp"
+#include "gokz-localranks/cache_jump_stats.sp"
 
-#include "gokz-localranks/db/sql.sp"
-#include "gokz-localranks/db/helpers.sp"
-#include "gokz-localranks/db/cache_pbs.sp"
-#include "gokz-localranks/db/cache_records.sp"
-#include "gokz-localranks/db/create_tables.sp"
-#include "gokz-localranks/db/js_top.sp"
-#include "gokz-localranks/db/map_top.sp"
-#include "gokz-localranks/db/player_top.sp"
-#include "gokz-localranks/db/print_average.sp"
-#include "gokz-localranks/db/print_js.sp"
-#include "gokz-localranks/db/print_pbs.sp"
-#include "gokz-localranks/db/print_records.sp"
-#include "gokz-localranks/db/process_new_time.sp"
-#include "gokz-localranks/db/recent_records.sp"
 #include "gokz-localranks/db/update_ranked_map_pool.sp"
-#include "gokz-localranks/db/display_js.sp"
-
-#include "gokz-localranks/db/save_time.sp"
-#include "gokz-localranks/db/save_js.sp"
-#include "gokz-localranks/db/setup_client.sp"
-#include "gokz-localranks/db/set_cheater.sp"
-#include "gokz-localranks/db/cache_js.sp"
 
 
 
@@ -78,7 +71,6 @@ int gI_PBJSCache[MAXPLAYERS + 1][MODE_COUNT][JUMPTYPE_COUNT][JUMPSTATDB_CACHE_CO
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
 {
-	CreateNatives();
 	RegPluginLibrary("gokz-localranks");
 	return APLRes_Success;
 }
@@ -95,205 +87,90 @@ public void OnPluginStart()
 public void OnAllPluginsLoaded()
 {
 	gH_DB = GOKZ_DB_GetDatabase();
-	if (gH_DB != null)
-	{
-		g_DBType = GOKZ_DB_GetDatabaseType();
-		DB_CreateTables();
-	}
-	
-	if (GOKZ_DB_IsMapSetUp())
-	{
-		GOKZ_DB_OnMapSetup(GOKZ_DB_GetCurrentMapID());
-	}
-	
-	char auth[32];
-	for (int client = 1; client <= MaxClients; client++)
-	{
-		if (IsClientAuthorized(client) && GetClientAuthId(client, AuthId_Engine, auth, sizeof(auth)))
-		{
-			OnClientAuthorized(client, auth);
-		}
-	}
+	g_DBType = GOKZ_DB_GetDatabaseType();
 
-	for (int i = 1; i <= MaxClients; i++)
-	{
-		if (GOKZ_DB_IsClientSetUp(i))
-		{
-			GOKZ_DB_OnClientSetup(i, GetSteamAccountID(i), GOKZ_DB_IsCheater(i));
-		}
-	}
+	OnAllPluginsLoaded_CreateTables();
+}
+
+public void OnMapStart()
+{
+	PrecacheAnnouncementSounds();
+	GetCurrentMapDisplayName(gC_CurrentMap, sizeof(gC_CurrentMap));
 }
 
 
 
 // =====[ CLIENT EVENTS ]=====
 
-public void OnClientDisconnect(int client)
+public void OnClientConnected(int client)
 {
-	gB_ClientSetUp[client] = false;
+	OnClientConnected_MissedPBTimeTracking(client);
+	OnClientConnected_CacheJumpStats(client);
 }
 
-public void OnClientAuthorized(int client, const char[] auth)
+public void OnClientAuthorized(int client)
 {
-	DB_SetupClient(client);
+	OnClientAuthorized_UpsertPlayer(client);
+	OnClientAuthorized_MissedPBTimeTracking(client);
+	OnClientAuthorized_CacheJumpStats(client);
 }
 
 public Action OnPlayerRunCmd(int client, int &buttons, int &impulse, float vel[3], float angles[3], int &weapon, int &subtype, int &cmdnum, int &tickcount, int &seed, int mouse[2])
 {
-	UpdateRecordMissed(client);
-	UpdatePBMissed(client);
+	OnPlayerRunCmd_MissedPBTimeTracking(client);
 	return Plugin_Continue;
 }
 
 public void GOKZ_OnTimerStart_Post(int client, int course)
 {
-	ResetRecordMissed(client);
-	ResetPBMissed(client);
+	OnTimerStart_MissedPBTimeTracking(client);
 }
 
-public void GOKZ_DB_OnClientSetup(int client, int steamID, bool cheater)
+public void GOKZ_OnTimerEnd_Post(int client, int course, float runTime, int teleportsUsed)
 {
-	if (GOKZ_DB_IsMapSetUp())
-	{
-		DB_CachePBs(client, steamID);
-	}
-
-	DB_CacheJSPBs(client, steamID);
-}
-
-public void GOKZ_DB_OnTimeInserted(int client, int steamID, int mapID, int course, int mode, int style, int runTimeMS, int teleportsUsed)
-{
-	if (GOKZ_DB_IsCheater(client))
-	{
-		DB_CachePBs(client, GetSteamAccountID(client));
-	}
-	else
-	{
-		DB_ProcessNewTime(client, steamID, mapID, course, mode, style, runTimeMS, teleportsUsed);
-	}
-}
-
-public void GOKZ_LR_OnTimeProcessed(
-	int client, 
-	int steamID, 
-	int mapID, 
-	int course, 
-	int mode, 
-	int style, 
-	float runTime, 
-	int teleportsUsed, 
-	bool firstTime, 
-	float pbDiff, 
-	int rank, 
-	int maxRank, 
-	bool firstTimePro, 
-	float pbDiffPro, 
-	int rankPro, 
-	int maxRankPro)
-{
-	if (mapID != GOKZ_DB_GetCurrentMapID())
-	{
-		return;
-	}
-	
-	AnnounceNewTime(client, course, mode, runTime, teleportsUsed, firstTime, pbDiff, rank, maxRank, firstTimePro, pbDiffPro, rankPro, maxRankPro);
-	
-	// If new PB, update PB cache
-	if (firstTime || firstTimePro || pbDiff < 0.0 || pbDiffPro < 0.0)
-	{
-		DB_CachePBs(client, GetSteamAccountID(client));
-	}
-}
-
-public void GOKZ_LR_OnNewRecord(int client, int steamID, int mapID, int course, int mode, int style, int recordType)
-{
-	if (mapID != GOKZ_DB_GetCurrentMapID())
-	{
-		return;
-	}
-	
-	AnnounceNewRecord(client, course, mode, recordType);
-	DB_CacheRecords(mapID);
-}
-
-public void GOKZ_LR_OnPBMissed(int client, float pbTime, int course, int mode, int style, int recordType)
-{
-	DoPBMissedReport(client, pbTime, recordType);
-}
-
-
-
-// =====[ OTHER EVENTS ]=====
-
-public void OnMapStart()
-{
-	PrecacheAnnouncementSounds();
-}
-
-public void GOKZ_DB_OnDatabaseConnect(DatabaseType DBType)
-{
-	gH_DB = GOKZ_DB_GetDatabase();
-	g_DBType = DBType;
-	DB_CreateTables();
-}
-
-public void GOKZ_DB_OnMapSetup(int mapID)
-{
-	DB_CacheRecords(mapID);
-	
-	for (int client = 1; client <= MaxClients; client++)
-	{
-		if (GOKZ_DB_IsClientSetUp(client))
-		{
-			DB_CachePBs(client, GetSteamAccountID(client));
-		}
-	}
-}
-
-public Action GOKZ_OnTimerEndMessage(int client, int course, float time, int teleportsUsed)
-{
-	if (GOKZ_DB_IsCheater(client))
-	{
-		return Plugin_Continue;
-	}
-	
-	// Block timer end messages from GOKZ Core - this plugin handles them
-	return Plugin_Stop;
-} 
-
-public void GOKZ_OnTimerEnd_Post(int client, int course, float time, int teleportsUsed)
-{
+	// This should really be part of the forward...
 	int mode = GOKZ_GetCoreOption(client, Option_Mode);
-	int style = GOKZ_GetCoreOption(client, Option_Style);
-	DB_SaveTime(client, course, mode, style, time, teleportsUsed);
+
+	OnTimerEnd_InsertTime(client, course, mode, runTime, teleportsUsed);
+
+	// Update the cache as last... (I don't know where else to put this atm)
+	gF_PBTimesCache[client][course][mode][TimeType_Nub] = FloatMin(runTime, gF_PBTimesCache[client][course][mode][TimeType_Nub]);
+	if (teleportsUsed == 0)
+	{
+		gF_PBTimesCache[client][course][mode][TimeType_Pro] = FloatMin(runTime, gF_PBTimesCache[client][course][mode][TimeType_Pro]);
+	}
 }
 
 public void GOKZ_JS_OnLanding(Jump jump)
 {
-	OnLanding_SaveJumpstat(jump);
+	// This should really be part of the forward...
+	int mode = GOKZ_GetCoreOption(jump.jumper, Option_Mode);
+
+	OnLanding_InsertJumpStat(jump, mode);
 }
+
 
 
 // =====[ GOKZ-RANKS EVENTS ]=====
 
 public void GOKZ_RK_PrintWRTimes(int client, const char[] mapName, int course, int mode)
 {
-	DB_PrintRecords(client, mapName, course, mode);
+	PrintWRTimes(client, mapName, course, mode);
 }
 
 public void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] mapName, int course, int mode)
 {
-	DB_PrintPBs(client, steamAccountID, mapName, course, mode);
+	PrintPBTimes(client, steamAccountID, mapName, course, mode);
 }
 
 public void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int course, int mode)
 {
-	DB_PrintAverage(client, mapName, course, mode);
+	PrintAverageTimes(client, mapName, course, mode);
 }
 
 public void GOKZ_RK_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode)
 {
-	DB_PrintPBJumpstats(client, steamAccountID, jumpType, mode);
+	PrintPBJumpstats(client, steamAccountID, jumpType, mode);
 }
 
 public void GOKZ_RK_GetMapTopCategories(CategoryList categories, int client, const char[] mapName, int course, int mode)

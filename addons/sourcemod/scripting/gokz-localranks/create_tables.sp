@@ -1,14 +1,7 @@
-/*
-	Table creation and alteration.
-*/
-
-
-
-void DB_CreateTables()
+void OnAllPluginsLoaded_CreateTables()
 {
 	Transaction txn = SQL_CreateTransaction();
 
-	// Create/alter database tables
 	switch (g_DBType)
 	{
 		case DatabaseType_SQLite:
@@ -32,4 +25,4 @@ void DB_CreateTables()
 	// No error logs for this transaction as it will always throw an error
 	// if the column already exists, which is more annoying than helpful.
 	SQL_ExecuteTransaction(gH_DB, txn, _, _, _, DBPrio_High);
-} 
+}

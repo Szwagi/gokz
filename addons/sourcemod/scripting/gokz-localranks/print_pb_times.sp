@@ -1,10 +1,4 @@
-/*
-	Prints the player's personal times on a map course and given mode.
-*/
-
-
-
-void DB_PrintPBs(int client, int steamAccountID, const char[] mapName, int course, int mode)
+void PrintPBTimes(int client, int steamAccountID, const char[] mapName, int course, int mode)
 {
 	char query[1024];
 	
@@ -40,10 +34,10 @@ void DB_PrintPBs(int client, int steamAccountID, const char[] mapName, int cours
 	FormatEx(query, sizeof(query), sql_getlowestmaprankpro_name, mapName, course, mode);
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_PrintPBs, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_PrintPBs, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_PrintPBs(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+static void DB_TxnSuccess_PrintPBs(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char mapName[65], alias[MAX_NAME_LENGTH];
 

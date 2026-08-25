@@ -1,8 +1,4 @@
-/*
-	Prints the player's personal best jumps.
-*/
-
-void DB_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode)
+void PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode)
 {
 	char query[1024];
 
@@ -14,10 +10,10 @@ void DB_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode)
 	FormatEx(query, sizeof(query), sql_jumpstats_get_max_distance_and_max_block, steamAccountID, jumpType, mode);
 	txn.AddQuery(query);
 
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_PrintPBJumpstats, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_PrintPBJumpstats, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-void DB_TxnSuccess_PrintPBJumpstats(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+static void DB_TxnSuccess_PrintPBJumpstats(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	data.Reset();
 	int client = GetClientOfUserId(data.ReadCell());

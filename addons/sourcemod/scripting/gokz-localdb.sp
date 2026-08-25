@@ -26,19 +26,18 @@ public Plugin myinfo =
 Database gH_DB = null;
 DatabaseType g_DBType = DatabaseType_None;
 bool gB_ClientPostAdminChecked[MAXPLAYERS + 1];
-bool gB_MapSetUp;
 int gI_DBCurrentMapID;
+char gC_CurrentMap[65];
+
+#include "gokz-localdb/db/sql.sp"
 
 #include "gokz-localdb/api.sp"
 #include "gokz-localdb/commands.sp"
 #include "gokz-localdb/options.sp"
+#include "gokz-localdb/insert_map_and_courses.sp"
 
-#include "gokz-localdb/db/sql.sp"
-#include "gokz-localdb/db/helpers.sp"
 #include "gokz-localdb/db/create_tables.sp"
 #include "gokz-localdb/db/setup_database.sp"
-#include "gokz-localdb/db/setup_map.sp"
-#include "gokz-localdb/db/setup_map_courses.sp"
 #include "gokz-localdb/db/timer_setup.sp"
 #include "gokz-localdb/db/find_map.sp"
 
@@ -59,6 +58,7 @@ public void OnPluginStart()
 	
 	CreateGlobalForwards();
 	RegisterCommands();
+
 	DB_SetupDatabase();
 }
 
@@ -66,15 +66,20 @@ public void OnPluginStart()
 
 // =====[ OTHER EVENTS ]=====
 
-public void OnConfigsExecuted()
+public void OnMapStart()
 {
-	DB_SetupMap();
+	GetCurrentMapDisplayName(gC_CurrentMap, sizeof(gC_CurrentMap));
+
+	OnMapStart_InsertMapAndCourses();
+}
+
+public void GOKZ_OnCourseRegistered(int course)
+{
+	OnCourseRegistered_InsertMapAndCourses(course);
 }
 
 public void GOKZ_DB_OnMapSetup(int mapID)
 {
-	DB_SetupMapCourses();
-	
 	for (int client = 1; client < MAXPLAYERS + 1; client++)
 	{
 		if (IsValidClient(client) && !IsFakeClient(client) &&
@@ -86,41 +91,28 @@ public void GOKZ_DB_OnMapSetup(int mapID)
 	}
 }
 
-public void OnMapEnd()
-{
-	gB_MapSetUp = false;
-}
-
 public void OnClientPostAdminCheck(int client)
 {
 	// We need this after OnClientPutInServer cause that's where the VBs get reset
 	gB_ClientPostAdminChecked[client] = true;
 	
-	if (gB_MapSetUp && GOKZ_GetOption(client, gC_DBOptionNames[DBOption_AutoLoadTimerSetup]) == DBOption_Enabled)
-	{
-		DB_LoadTimerSetup(client);
-	}
+	// if (gB_MapSetUp && GOKZ_GetOption(client, gC_DBOptionNames[DBOption_AutoLoadTimerSetup]) == DBOption_Enabled)
+	// {
+	// 	DB_LoadTimerSetup(client);
+	// }
 }
 
 public void GOKZ_OnOptionsLoaded(int client)
 {
-	if (gB_MapSetUp && gB_ClientPostAdminChecked[client] && GOKZ_GetOption(client, gC_DBOptionNames[DBOption_AutoLoadTimerSetup]) == DBOption_Enabled)
-	{
-		DB_LoadTimerSetup(client);
-	}
+	// if (gB_MapSetUp && gB_ClientPostAdminChecked[client] && GOKZ_GetOption(client, gC_DBOptionNames[DBOption_AutoLoadTimerSetup]) == DBOption_Enabled)
+	// {
+	// 	DB_LoadTimerSetup(client);
+	// }
 }
 
 public void OnClientDisconnect(int client)
 {
 	gB_ClientPostAdminChecked[client] = false;
-}
-
-public void GOKZ_OnCourseRegistered(int course)
-{
-	if (gB_MapSetUp)
-	{
-		DB_SetupMapCourse(course);
-	}
 }
 
 public void GOKZ_OnOptionsMenuReady(TopMenu topMenu)

@@ -425,7 +425,7 @@
 	}
 	"New Jump Record"
 	{
-		//	Cinyan10 set a new Long Jump PB of 204.1690 [VNL]
+		// Cinyan10 set a new Long Jump PB of 204.1690 [VNL]
 		"#format"	"{1:N},{2:s},{3:.4f},{4:s}"
 		"en"		"{lime}{1} {grey}set a new {default}{2} {yellow}PB {grey}of {default}{3} {grey}[{purple}{4}{grey}]"
 		"chi"		"{lime}{1} {default}{2} {grey}跳出 {default}{3}{grey}距离 {yellow}打破个人最佳！ [{purple}{4}{grey}]"
@@ -433,11 +433,9 @@
 	}
 	"New Block Jump Record"
 	{
-		// 	 Cinyan10 set a new 260 Block Long Jump PB of 266.2586 [KZT]
-		"#format"	"{1:N},{2:d},{3:s},{4:.4f},{5:s}"
-		"en"		"{lime}{1} {grey}set a new {lightgreen}{2} Block {default}{3} {yellow}PB {grey}of {default}{4} {grey}[{purple}{5}{grey}]"
-		"chi"		"{lime}{1} {default}{3} {grey}跳出 {default}{4}{grey}距离{lightgreen}[{2} 板]{yellow}打破个人最佳！ [{purple}{5}{grey}]"
-		"ru"		"{lime}{1} {grey}поставил новый {lightgreen}{2} Block {default}{3} {yellow}PB {grey}на {default}{4} {grey}[{purple}{5}{grey}]"
+		// Cinyan10 set a new Long Jump Block PB of 266 [KZT]
+		"#format"	"{1:N},{2:s},{3:d},{4:s}"
+		"en"		"{lime}{1} {grey}set a new {yellow}{2} Block PB {grey}of {default}{3} {grey}[{purple}{4}{grey}]"
 	}
 
 	"Best Jump Deleted"
@@ -449,9 +447,9 @@
 	}
 	"All Jumps Deleted"
 	{
-		"#format"	"{1:d},{2:d}"
-		"en"		"{grey}Deleted all jumps of '{default}STEAM_1:{1}:{2}{grey}'"
-		"chi"		"{grey}删除 '{default}STEAM_1:{1}:{2}{grey}' 的全部跳跃数据"
+		"#format"	"{1:s}"
+		"en"		"{grey}Deleted all jumps of '{default}{1}{grey}'"
+		"chi"		"{grey}删除 '{default}{1}{grey}' 的全部跳跃数据"
 	}
 	"Jump Deleted"
 	{
@@ -524,16 +522,16 @@
 	"Set Cheater"
 	{
 		"#format"	"{1:d},{2:d}"
-		"en"		"{grey}SteamID32 '{default}STEAM_1:{1}:{2}{grey}' was set as a cheater."
-		"chi"		"{grey}设置SteamID32为 '{default}STEAM_1:{1}:{2}{grey}' 的玩家为作弊者."
-		"ru"		"{grey}SteamID32 '{default}STEAM_1:{1}:{2}{grey}' задано значение «читер»"
+		"en"		"{grey}SteamID '{default}{1}{grey}' was set as a cheater."
+		"chi"		"{grey}设置SteamID为 '{default}{1}{grey}' 的玩家为作弊者."
+		"ru"		"{grey}SteamID '{default}{1}{grey}' задано значение «читер»"
 	}
 	"Set Not Cheater"
 	{
 		"#format"	"{1:d},{2:d}"
-		"en"		"{grey}SteamID32 '{default}STEAM_1:{1}:{2}{grey}' was set as not a cheater."
-		"chi"		"{grey}设置SteamID32为 '{default}STEAM_1:{1}:{2}{grey}'的玩家为非作弊者."
-		"ru"		"{grey}SteamID32 '{default}STEAM_1:{1}:{2}{grey}' задано значение «не читер»"
+		"en"		"{grey}SteamID '{default}{1}{grey}' was set as not a cheater."
+		"chi"		"{grey}设置SteamID为 '{default}{1}{grey}'的玩家为非作弊者."
+		"ru"		"{grey}SteamID '{default}{1}' задано значение «не читер»"
 	}
 	"Timer Setup Saved"
 	{

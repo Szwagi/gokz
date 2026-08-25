@@ -181,44 +181,12 @@ typedef FindMapCourseFailedCallback = function void(const char[] mapSearch, int 
 forward void GOKZ_DB_OnDatabaseConnect(DatabaseType DBType);
 
 /**
- * Called when a player is ready for database interaction.
- * At this point, the player is present and updated in the "Players" table.
- *
- * @param client		Client index.
- * @param steamID		SteamID32 of the player (from GetSteamAccountID()).
- * @param cheater		Whether player is marked as a cheater in the database.
- */
-forward void GOKZ_DB_OnClientSetup(int client, int steamID, bool cheater);
-
-/**
  * Called when the current map is ready for database interaction.
  * At this point, the map is present and updated in the "Maps" table.
  *
  * @param mapID			MapID from the "Maps" table.
  */
 forward void GOKZ_DB_OnMapSetup(int mapID);
-
-/**
- * Called when a time has been inserted into the database.
- *
- * @param client			Client index.
- * @param steamID			SteamID32 of the player (from GetSteamAccountID()).
- * @param mapID				MapID from the "Maps" table.
- * @param course    		Course number e.g. 0=main, 1='bonus1' etc.
- * @param mode				Player's movement mode.
- * @param style				Player's movement style.
- * @param runTimeMS			Player's end time in milliseconds.
- * @param teleportsUsed		Number of teleports used by player.
- */
-forward void GOKZ_DB_OnTimeInserted(
-	int client, 
-	int steamID, 
-	int mapID, 
-	int course, 
-	int mode, 
-	int style, 
-	int runTimeMS, 
-	int teleportsUsed);
 
 /**
  * Called when jumpstat PB has been achieved.
@@ -233,6 +201,8 @@ forward void GOKZ_DB_OnTimeInserted(
  * @param pre			Speed at takeoff.
  * @param max			Maximum speed during the jump.
  * @param airtime		Amount of time spend airborne.
+ * @param isDistancePB  Is a new distance PB.
+ * @param isBlockPB     Is a new block PB.
  */
 forward void GOKZ_DB_OnJumpstatPB(
 	int client,
@@ -244,7 +214,9 @@ forward void GOKZ_DB_OnJumpstatPB(
 	float sync,
 	float pre,
 	float max,
-	int airtime);
+	int airtime,
+	bool isDistancePB,
+	bool isBlockPB);
 
 
 // =====[ NATIVES ]=====
@@ -264,48 +236,30 @@ native Database GOKZ_DB_GetDatabase();
 native DatabaseType GOKZ_DB_GetDatabaseType();
 
 /**
- * Gets whether client has been set up for GOKZ Local DB.
- *
- * @param client		Client index.
- * @return				Whether GOKZ Local DB has set up the client.
- */
-native bool GOKZ_DB_IsClientSetUp(int client);
-
-/**
- * Gets whether GOKZ Local DB is set up for the current map.
- *
- * @return				Whether GOKZ Local DB has set up the current map.
- */
-native bool GOKZ_DB_IsMapSetUp();
-
-/**
  * Gets the current map's MapID as in the "Maps" table.
  *
  * @return				MapID from the "Maps" table.
  */
 native int GOKZ_DB_GetCurrentMapID();
 
-/**
- * Gets whether player is marked as a cheater in the database.
- *
- * @param client		Client index.
- * @return				Whether player is marked as a cheater in the database.
- */
-native bool GOKZ_DB_IsCheater(int client);
-
-/**
- * Sets wheter player is marked as a cheater in the database.
- *
- * @param client		Client index.
- * @param cheater		Whether to mark the player as a cheater.
- */
-native void GOKZ_DB_SetCheater(int client, bool cheater);
-
 native void GOKZ_DB_FindMapCourse(const char[] mapSearch, int course, FindMapCourseSuccessCallback success, FindMapCourseFailedCallback failed, any data);
 
 
 
 // =====[ STOCKS ]=====
+
+/* Error report callback for failed transactions */
+stock void TxnFailure_Generic(Handle db, any data, int numQueries, const char[] error, int failIndex, any[] queryData)
+{
+	LogError("Database transaction error: %s", error);
+}
+
+/* Error report callback for failed transactions which deletes the DataPack */
+stock void TxnFailure_Generic_DataPack(Handle db, DataPack data, int numQueries, const char[] error, int failIndex, any[] queryData)
+{
+	delete data;
+	LogError("Database transaction error: %s", error);
+}
 
 /**
  * Converts a time float (seconds) to an integer (milliseconds).
@@ -349,10 +303,6 @@ public void __pl_gokz_localdb_SetNTVOptional()
 {
 	MarkNativeAsOptional("GOKZ_DB_GetDatabase");
 	MarkNativeAsOptional("GOKZ_DB_GetDatabaseType");
-	MarkNativeAsOptional("GOKZ_DB_IsClientSetUp");
-	MarkNativeAsOptional("GOKZ_DB_IsMapSetUp");
 	MarkNativeAsOptional("GOKZ_DB_GetCurrentMapID");
-	MarkNativeAsOptional("GOKZ_DB_IsCheater");
-	MarkNativeAsOptional("GOKZ_DB_SetCheater");
 }
 #endif

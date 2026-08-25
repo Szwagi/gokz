@@ -21,7 +21,7 @@ void DB_FindMapCourse(const char[] mapSearch, int course, Function success, Func
 	FormatEx(query, sizeof(query), sql_maps_findmapcourse, course, searchEscaped, searchEscaped);
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_FindMap, DB_TxnFailure_Generic, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_FindMap, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
 public void DB_TxnSuccess_FindMap(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)

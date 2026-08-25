@@ -57,10 +57,6 @@ public void OnMapStart()
 	GetCurrentMapDisplayName(gC_CurrentMap, sizeof(gC_CurrentMap));
 }
 
-// TODO: GOKZ_DB_OnDatabaseConnect ???
-// I don't think it's even possible we ever get this event called since gokz-localdb is 
-// required so we don't exist when OnPluginStart gets called there...
-
 
 
 // =====[ COMMANDS ]=====

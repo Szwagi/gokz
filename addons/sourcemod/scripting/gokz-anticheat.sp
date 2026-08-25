@@ -172,11 +172,6 @@ void SuspectPlayer(int client, ACReason reason, const char[] notes, const char[]
 {
 	Call_OnPlayerSuspected(client, reason, notes, stats);
 	
-	if (gB_GOKZLocalDB)
-	{
-		GOKZ_DB_SetCheater(client, true);
-	}
-	
 	if (gCV_gokz_autoban.BoolValue)
 	{
 		BanSuspect(client, reason);

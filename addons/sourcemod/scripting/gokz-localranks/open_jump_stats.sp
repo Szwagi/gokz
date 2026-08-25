@@ -1,7 +1,3 @@
-/*
-	Displays player's best jumpstats in a menu.
-*/
-
 #define JUMPSTATS_CATEGORY_JUMPS      "50.GOKZ-LOCALRANKS.0.JUMPS"
 #define JUMPSTATS_CATEGORY_BLOCKJUMPS "50.GOKZ-LOCALRANKS.1.BLOCKJUMPS"
 
@@ -32,7 +28,7 @@ void OpenJumpStatsResultsMenu(const char[] category, int client, int steamAccoun
 	FormatEx(query, sizeof(query), sql_jumpstats_getpbs, steamAccountID, mode, blockJumps);
 	txn.AddQuery(query);
 
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenJumpStatsResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenJumpStatsResultsMenu, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
 static void DB_TxnSuccess_OpenJumpStatsResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)

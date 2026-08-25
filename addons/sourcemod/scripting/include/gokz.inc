@@ -41,6 +41,7 @@ enum ObsMode
 #define SPEED_NORMAL 250.0
 #define SPEED_NO_WEAPON 260.0
 #define FLOAT_MAX view_as<float>(0x7F7FFFFF)
+#define INFINITY view_as<float>(0x7F800000)
 #define SF_BUTTON_USE_ACTIVATES 1024
 #define IGNORE_JUMP_TIME 0.2
 stock float PLAYER_MINS[3] = {-16.0, -16.0, 0.0};

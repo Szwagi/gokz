@@ -28,7 +28,7 @@ void OpenJumpTopResultsMenu(const char[] category, int client, int mode, int jum
 	FormatEx(query, sizeof(query), sql_jumpstats_gettop, jumpType, mode, blockJumps, jumpType, mode, blockJumps, JS_TOP_RECORD_COUNT);
 	txn.AddQuery(query);
 
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenJumpTopResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenJumpTopResultsMenu, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
 static void DB_TxnSuccess_OpenJumpTopResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)

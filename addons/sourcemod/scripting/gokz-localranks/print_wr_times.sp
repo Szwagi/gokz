@@ -1,10 +1,4 @@
-/*
-	Prints the record times on a map course and given mode.
-*/
-
-
-
-void DB_PrintRecords(int client, const char[] mapName, int course, int mode)
+void PrintWRTimes(int client, const char[] mapName, int course, int mode)
 {
 	char query[1024];
 	
@@ -23,7 +17,7 @@ void DB_PrintRecords(int client, const char[] mapName, int course, int mode)
 	FormatEx(query, sizeof(query), sql_getmaptoppro_name, mapName, course, mode, 1);
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_PrintRecords, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_PrintRecords, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
 public void DB_TxnSuccess_PrintRecords(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)

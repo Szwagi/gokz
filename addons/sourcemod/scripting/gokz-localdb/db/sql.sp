@@ -22,27 +22,17 @@ CREATE TABLE IF NOT EXISTS Maps ( \
     Created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, \
     CONSTRAINT PK_Maps PRIMARY KEY (MapID))";
 
-char sqlite_maps_insert[] = "\
-INSERT OR IGNORE INTO Maps (Name, LastPlayed) \
-    VALUES ('%s', CURRENT_TIMESTAMP)";
-
-char sqlite_maps_update[] = "\
-UPDATE OR IGNORE Maps \
-    SET LastPlayed=CURRENT_TIMESTAMP \
-    WHERE Name='%s'";
+char sqlite_maps_upsert[] = "\
+INSERT INTO Maps (Name, LastPlayed) \
+    VALUES ('%s', CURRENT_TIMESTAMP) \
+    ON CONFLICT(Name) DO UPDATE SET \
+    LastPlayed=CURRENT_TIMESTAMP";
 
 char mysql_maps_upsert[] = "\
 INSERT INTO Maps (Name, LastPlayed) \
     VALUES ('%s', CURRENT_TIMESTAMP) \
     ON DUPLICATE KEY UPDATE \
     LastPlayed=CURRENT_TIMESTAMP";
-
-char sql_maps_findid[] = "\
-SELECT MapID, Name \
-    FROM Maps \
-    WHERE Name LIKE '%%%s%%' \
-    ORDER BY (Name='%s') DESC, LENGTH(Name) \
-    LIMIT 1";
 
 char sql_maps_findmapcourse[] = "\
 SELECT \
@@ -85,13 +75,13 @@ CREATE TABLE IF NOT EXISTS MapCourses ( \
 
 char sqlite_mapcourses_insert[] = "\
 INSERT OR IGNORE INTO MapCourses (MapID, Course) \
-    VALUES (%d, %d)";
+    SELECT MapID, %d FROM Maps WHERE Name = '%s'";
 
 char mysql_mapcourses_insert[] = "\
 INSERT IGNORE INTO MapCourses (MapID, Course) \
-    VALUES (%d, %d)";
+    SELECT MapID, %d FROM Maps WHERE Name = '%s'";
 
-
+    
 
 // =====[ VB POSITIONS ]=====
 

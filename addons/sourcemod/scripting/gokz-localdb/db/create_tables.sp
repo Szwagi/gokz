@@ -26,5 +26,5 @@ void DB_CreateTables()
 		}
 	}
 	
-	SQL_ExecuteTransaction(gH_DB, txn, _, DB_TxnFailure_Generic, _, DBPrio_High);
+	SQL_ExecuteTransaction(gH_DB, txn, _, TxnFailure_Generic, _, DBPrio_High);
 } 

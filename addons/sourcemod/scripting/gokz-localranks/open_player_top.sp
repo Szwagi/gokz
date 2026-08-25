@@ -1,7 +1,3 @@
-/*
-	Opens a menu with top record holders of a time type and mode.
-*/
-
 #define PLAYERTOP_CATEGORY_NUB "50.GOKZ-LOCALRANKS.0.NUB"
 #define PLAYERTOP_CATEGORY_PRO "50.GOKZ-LOCALRANKS.1.PRO"
 
@@ -35,10 +31,10 @@ void OpenPlayerTopResultsMenu(const char[] category, int client, int mode)
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenPlayerTopResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenPlayerTopResultsMenu, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_OpenPlayerTopResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+static void DB_TxnSuccess_OpenPlayerTopResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char alias[MAX_NAME_LENGTH], buffer[256];
 

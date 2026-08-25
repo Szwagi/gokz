@@ -42,8 +42,6 @@ char sqlite_players_create[] = "\
 CREATE TABLE IF NOT EXISTS Players ( \
     SteamID32 INTEGER NOT NULL, \
     Alias TEXT, \
-    Country TEXT, \
-    IP TEXT, \
     Cheater INTEGER NOT NULL DEFAULT '0', \
     LastPlayed TIMESTAMP NULL DEFAULT NULL, \
     Created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, \
@@ -53,8 +51,6 @@ char mysql_players_create[] = "\
 CREATE TABLE IF NOT EXISTS Players ( \
     SteamID32 INTEGER UNSIGNED NOT NULL, \
     Alias VARCHAR(32), \
-    Country VARCHAR(45), \
-    IP VARCHAR(15), \
     Cheater TINYINT UNSIGNED NOT NULL DEFAULT '0', \
     LastPlayed TIMESTAMP NULL DEFAULT NULL, \
     Created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, \
@@ -65,36 +61,34 @@ SELECT Alias \
     FROM Players \
     WHERE SteamID32=%d";
 
-char sqlite_players_insert[] = "\
-INSERT OR IGNORE INTO Players (Alias, Country, IP, SteamID32, LastPlayed) \
-    VALUES ('%s', '%s', '%s', %d, CURRENT_TIMESTAMP)";
-
-char sqlite_players_update[] = "\
-UPDATE OR IGNORE Players \
-    SET Alias='%s', Country='%s', IP='%s', LastPlayed=CURRENT_TIMESTAMP \
-    WHERE SteamID32=%d";
+char sqlite_players_upsert[] = "\
+INSERT INTO Players (Alias, SteamID32, LastPlayed) \
+    VALUES ('%s', %d, CURRENT_TIMESTAMP) \
+    ON CONFLICT(SteamID32) DO UPDATE SET \
+    Alias=excluded.Alias, LastPlayed=excluded.LastPlayed";
 
 char mysql_players_upsert[] = "\
-INSERT INTO Players (Alias, Country, IP, SteamID32, LastPlayed) \
-    VALUES ('%s', '%s', '%s', %d, CURRENT_TIMESTAMP) \
+INSERT INTO Players (Alias, SteamID32, LastPlayed) \
+    VALUES ('%s', %d, CURRENT_TIMESTAMP) \
     ON DUPLICATE KEY UPDATE \
-    SteamID32=VALUES(SteamID32), Alias=VALUES(Alias), Country=VALUES(Country), \
-    IP=VALUES(IP), LastPlayed=VALUES(LastPlayed)";
+    Alias=VALUES(Alias), LastPlayed=VALUES(LastPlayed)";
 
 char sql_players_set_cheater[] = "\
 UPDATE Players \
     SET Cheater=%d \
     WHERE SteamID32=%d";
 
+/*
 char sql_players_get_cheater[] = "\
 SELECT Cheater \
     FROM Players \
     WHERE SteamID32=%d";
-
+*/
 
 
 // =====[ GENERAL ]=====
 
+/*
 char sql_getpb[] = "\
 SELECT Times.RunTime, Times.Teleports \
     FROM Times \
@@ -112,6 +106,7 @@ SELECT Times.RunTime \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0 \
     ORDER BY Times.RunTime \
     LIMIT %d";
+*/
 
 char sql_getpb_name[] = "\
 SELECT Times.RunTime, Times.Teleports \
@@ -158,6 +153,7 @@ SELECT t.TimeID, t.SteamID32, p.Alias, t.RunTime AS PBTime, t.Teleports \
     ORDER BY PBTime \
     LIMIT %d";
 
+/*
 char sql_getwrs[] = "\
 SELECT MIN(Times.RunTime), MapCourses.Course, Times.Mode \
     FROM Times \
@@ -173,21 +169,25 @@ SELECT MIN(Times.RunTime), MapCourses.Course, Times.Mode \
     INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
     WHERE Players.Cheater=0 AND MapCourses.MapID=%d AND Times.Teleports=0 \
     GROUP BY MapCourses.Course, Times.Mode";
+*/
 
 char sql_getpbs[] = "\
 SELECT MIN(Times.RunTime), MapCourses.Course, Times.Mode \
     FROM Times \
     INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
-    WHERE Times.SteamID32=%d AND MapCourses.MapID=%d \
+    INNER JOIN Maps ON Maps.MapID=MapCourses.MapID \
+    WHERE Times.SteamID32=%d AND Maps.Name='%s' \
     GROUP BY MapCourses.Course, Times.Mode";
 
 char sql_getpbspro[] = "\
 SELECT MIN(Times.RunTime), MapCourses.Course, Times.Mode \
     FROM Times \
     INNER JOIN MapCourses ON MapCourses.MapCourseID=Times.MapCourseID \
-    WHERE Times.SteamID32=%d AND MapCourses.MapID=%d AND Times.Teleports=0 \
+    INNER JOIN Maps ON Maps.MapID=MapCourses.MapID \
+    WHERE Times.SteamID32=%d AND Maps.Name='%s' AND Times.Teleports=0 \
     GROUP BY MapCourses.Course, Times.Mode";
 
+/*
 char sql_getmaprank[] = "\
 SELECT COUNT(DISTINCT Times.SteamID32) \
     FROM Times \
@@ -218,6 +218,7 @@ SELECT COUNT(DISTINCT Times.SteamID32) \
     WHERE Players.Cheater=0 AND Times.SteamID32=%d AND MapCourses.MapID=%d \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0) \
     + 1";
+*/
 
 char sql_getmaprank_name[] = "\
 SELECT COUNT(DISTINCT Times.SteamID32) \
@@ -254,6 +255,7 @@ SELECT COUNT(DISTINCT Times.SteamID32) \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0) \
     + 1";
 
+/*
 char sql_getlowestmaprank[] = "\
 SELECT COUNT(DISTINCT Times.SteamID32) \
     FROM Times \
@@ -269,6 +271,7 @@ SELECT COUNT(DISTINCT Times.SteamID32) \
     INNER JOIN Players ON Players.SteamID32=Times.SteamID32 \
     WHERE Players.Cheater=0 AND MapCourses.MapID=%d \
     AND MapCourses.Course=%d AND Times.Mode=%d AND Times.Teleports=0";
+*/
 
 char sql_getlowestmaprank_name[] = "\
 SELECT COUNT(DISTINCT Times.SteamID32) \
@@ -427,17 +430,6 @@ SELECT MAX(Distance), MAX(CASE WHEN IsBlockJump THEN Block END) \
     FROM Jumpstats \
     WHERE SteamID32=%d AND JumpType=%d AND Mode=%d";
 
-char sql_jumpstats_getrecord[] = "\
-SELECT JumpID, Distance, Block \
-    FROM \
-        Jumpstats rec \
-    WHERE \
-        SteamID32 = %d AND \
-        JumpType = %d AND \
-        Mode = %d AND \
-        IsBlockJump = %d \
-    ORDER BY Block DESC, Distance DESC";
-
 char sql_jumpstats_getpbs[] = "\
 WITH ranked AS ( \
         SELECT *, ROW_NUMBER() OVER (PARTITION BY JumpType ORDER BY Block DESC, Distance DESC) rn \
@@ -490,42 +482,29 @@ char sql_jumpstats_insert[] = "\
 INSERT INTO Jumpstats (SteamID32, JumpType, Mode, Distance, IsBlockJump, Block, Strafes, Sync, Pre, Max, Airtime) \
     VALUES (%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d)";
 
-char sql_jumpstats_update[] = "\
-UPDATE Jumpstats \
-    SET \
-        SteamID32=%d, \
-        JumpType=%d, \
-        Mode=%d, \
-        Distance=%d, \
-        IsBlockJump=%d, \
-        Block=%d, \
-        Strafes=%d, \
-        Sync=%d, \
-        Pre=%d, \
-        Max=%d, \
-        Airtime=%d \
-    WHERE \
-        JumpID=%d";
-
-char sql_jumpstats_deleterecord[] = "\
-DELETE \
-    FROM \
-        Jumpstats \
-    WHERE \
-        JumpID = \
-        ( SELECT * FROM ( \
-            SELECT JumpID \
-                FROM \
-                    Jumpstats \
-                WHERE \
-                    SteamID32=%d AND \
-                    JumpType=%d AND \
-                    Mode=%d AND \
-                    IsBlockJump=%d \
-                ORDER BY Block DESC, Distance DESC \
-                LIMIT 1 \
-			) AS tmp \
-        )";
+char sql_jumpstats_clean[] = "\
+DELETE FROM Jumpstats \
+    WHERE JumpID IN ( \
+        SELECT JumpID \
+        FROM ( \
+            SELECT \
+                JumpID, \
+                IsBlockJump, \
+                ROW_NUMBER() OVER ( \
+                    ORDER BY Distance DESC \
+                ) AS rn_distance, \
+                ROW_NUMBER() OVER ( \
+                    PARTITION BY IsBlockJump \
+                    ORDER BY Block DESC, Distance DESC \
+                ) AS rn_block \
+            FROM Jumpstats \
+            WHERE SteamID32 = %d \
+            AND JumpType = %d \
+            AND Mode = %d \
+        ) ranked \
+        WHERE rn_distance > %d \
+        AND (IsBlockJump = 0 OR rn_block > %d) \
+    )";
 
 char sql_jumpstats_deleteallrecords[] = "\
 DELETE \
@@ -543,36 +522,19 @@ DELETE \
 
 char sql_jumpstats_getpbs_cache[] = "\
 SELECT MAX(Distance), Mode, JumpType \
-    FROM \
-        Jumpstats \
-    WHERE \
-        SteamID32=%d \
-    GROUP BY \
-    	Mode, JumpType";
+    FROM Jumpstats \
+    WHERE SteamID32=%d \
+    GROUP BY Mode, JumpType";
 
 char sql_jumpstats_getblockpbs_cache[] = "\
-SELECT MAX(js.Distance), js.Mode, js.JumpType, js.Block \
-	FROM \
-		Jumpstats js \
-	INNER JOIN \
-	( \
-		SELECT Mode, JumpType, MAX(BLOCK) Block \
-			FROM \
-				Jumpstats \
-			WHERE \
-				IsBlockJump=1 AND \
-				SteamID32=%d \
-			GROUP BY \
-				Mode, JumpType \
-	) pb \
-	ON \
-		js.Mode=pb.Mode AND \
-		js.JumpType=pb.JumpType AND \
-		js.Block=pb.Block \
-	WHERE \
-		js.SteamID32=%d \
-	GROUP BY \
-		js.Mode, js.JumpType, js.Block";
+SELECT Distance, Mode, JumpType, Block \
+    FROM ( \
+        SELECT Distance, Mode, JumpType, Block, \
+            ROW_NUMBER() OVER (PARTITION BY Mode, JumpType ORDER BY Block DESC, Distance DESC) AS rn \
+        FROM Jumpstats \
+        WHERE IsBlockJump=1 AND SteamID32=%d \
+    ) ranked \
+    WHERE rn=1";
 
 
 
@@ -612,9 +574,10 @@ CREATE TABLE IF NOT EXISTS Times ( \
 
 char sql_times_insert[] = "\
 INSERT INTO Times (SteamID32, MapCourseID, Mode, Style, RunTime, Teleports) \
-    SELECT %d, MapCourseID, %d, %d, %d, %d \
+    SELECT %d, MapCourses.MapCourseID, %d, %d, %d, %d \
     FROM MapCourses \
-    WHERE MapID=%d AND Course=%d";
+    INNER JOIN Maps ON Maps.MapID = MapCourses.MapID \
+    WHERE Maps.Name='%s' AND MapCourses.Course=%d";
 
 char sql_times_delete[] = "\
 DELETE FROM Times \

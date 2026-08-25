@@ -86,7 +86,7 @@ void DB_UpdateRankedMapPool(int client)
 		data = GetClientUserId(client);
 	}
 
-	gH_DB.Execute(txn, DB_TxnSuccess_UpdateRankedMapPool, DB_TxnFailure_Generic, data);
+	gH_DB.Execute(txn, DB_TxnSuccess_UpdateRankedMapPool, TxnFailure_Generic, data);
 }
 
 public void DB_TxnSuccess_UpdateRankedMapPool(Handle db, int userid, int numQueries, Handle[] results, any[] queryData)

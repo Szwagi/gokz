@@ -1,7 +1,3 @@
-/*
-	Opens a menu with the top times for a map course and mode.
-*/
-
 #define MAPTOP_CATEGORY_NUB "50.GOKZ-LOCALRANKS.0.NUB"
 #define MAPTOP_CATEGORY_PRO "50.GOKZ-LOCALRANKS.1.PRO"
 
@@ -37,7 +33,7 @@ void OpenMapTopResultsMenu(const char[] category, int client, const char[] mapNa
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenMapTopResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenMapTopResultsMenu, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
 public void DB_TxnSuccess_OpenMapTopResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)

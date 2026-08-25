@@ -716,7 +716,7 @@ public void CheckClientGlobalBan_Callback(JSON_Object player_json, GlobalAPIRequ
 	
 	if (player.IsBanned && gB_GOKZLocalDB)
 	{
-		GOKZ_DB_SetCheater(client, true);
+		//GOKZ_DB_SetCheater(client, true);
 	}
 }
 

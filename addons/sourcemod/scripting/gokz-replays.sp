@@ -269,21 +269,21 @@ public void GOKZ_OnCountedTeleport_Post(int client)
 	GOKZ_OnCountedTeleport_Recording(client);
 }
 
-public void GOKZ_LR_OnRecordMissed(int client, float recordTime, int course, int mode, int style, int recordType)
-{
-	if (recordType == RecordType_Nub)
-	{
-		gB_NubRecordMissed[client] = true;
-	}
-	GOKZ_LR_OnRecordMissed_Recording(client, recordType);
-}
+// public void GOKZ_LR_OnRecordMissed(int client, float recordTime, int course, int mode, int style, int recordType)
+// {
+// 	if (recordType == RecordType_Nub)
+// 	{
+// 		gB_NubRecordMissed[client] = true;
+// 	}
+// 	GOKZ_LR_OnRecordMissed_Recording(client, recordType);
+// }
 
 public void GOKZ_AC_OnPlayerSuspected(int client, ACReason reason)
 {
 	GOKZ_AC_OnPlayerSuspected_Recording(client, reason);
 }
 
-public void GOKZ_DB_OnJumpstatPB(int client, int jumptype, int mode, float distance, int block, int strafes, float sync, float pre, float max, int airtime)
+public void GOKZ_DB_OnJumpstatPB(int client, int jumptype, int mode, float distance, int block, int strafes, float sync, float pre, float max, int airtime, bool isDistancePB, bool isBlockPB)
 {
 	GOKZ_DB_OnJumpstatPB_Recording(client, jumptype, distance, block, strafes, sync, pre, max, airtime);
 }

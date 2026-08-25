@@ -1,8 +1,3 @@
-/*
-	Opens the menu with a list of recently broken records.
-*/
-
-
 #define RECENTRECORDS_CATEGORY_NUB "50.GOKZ-LOCALRANKS.0.NUB"
 #define RECENTRECORDS_CATEGORY_PRO "50.GOKZ-LOCALRANKS.1.PRO"
 
@@ -36,7 +31,7 @@ void OpenRecentRecordsResultsMenu(const char[] category, int client, int mode)
 	}
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenRecentRecordsResultsMenu, DB_TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_OpenRecentRecordsResultsMenu, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
 public void DB_TxnSuccess_OpenRecentRecordsResultsMenu(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
