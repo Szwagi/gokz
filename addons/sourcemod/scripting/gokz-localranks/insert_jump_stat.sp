@@ -11,14 +11,14 @@ void OnLanding_InsertJumpStat(Jump jump, int mode)
 		return;
 	}
 	
-	int intDist = RoundToNearest(jump.distance * GOKZ_DB_JS_DISTANCE_PRECISION);
+	int intDist = RoundToNearest(jump.distance * LR_JS_DISTANCE_PRECISION);
 	bool isBlockJump = (jump.block > 0);
 
-	bool isDistancePB = (intDist > gI_PBJSCache[jump.jumper][mode][jump.type][JumpstatDB_Cache_Distance]);
+	bool isDistancePB = (intDist > gI_PBJSCache[jump.jumper][mode][jump.type][Jumpstat_Cache_Distance]);
 	bool isBlockPB = isBlockJump &&
-		((jump.block > gI_PBJSCache[jump.jumper][mode][jump.type][JumpstatDB_Cache_Block])
-		|| (jump.block == gI_PBJSCache[jump.jumper][mode][jump.type][JumpstatDB_Cache_Block] 
-			&& intDist > gI_PBJSCache[jump.jumper][mode][jump.type][JumpstatDB_Cache_BlockDistance]));
+		((jump.block > gI_PBJSCache[jump.jumper][mode][jump.type][Jumpstat_Cache_Block])
+		|| (jump.block == gI_PBJSCache[jump.jumper][mode][jump.type][Jumpstat_Cache_Block] 
+			&& intDist > gI_PBJSCache[jump.jumper][mode][jump.type][Jumpstat_Cache_BlockDistance]));
 	if (!isDistancePB && !isBlockPB)
 	{
 		return;
@@ -27,31 +27,30 @@ void OnLanding_InsertJumpStat(Jump jump, int mode)
 	char query[1024];
 
 	int steamAccountID = GetSteamAccountID(jump.jumper);
-	int intSync = RoundToNearest(jump.sync * GOKZ_DB_JS_SYNC_PRECISION);
-	int intPre = RoundToNearest(jump.preSpeed * GOKZ_DB_JS_PRE_PRECISION);
-	int intMax = RoundToNearest(jump.maxSpeed * GOKZ_DB_JS_PRE_PRECISION);
-	int intAirtime = RoundToNearest(jump.duration * GetTickInterval() * GOKZ_DB_JS_AIRTIME_PRECISION);
+	int intSync = RoundToNearest(jump.sync * LR_JS_SYNC_PRECISION);
+	int intPre = RoundToNearest(jump.preSpeed * LR_JS_PRE_PRECISION);
+	int intMax = RoundToNearest(jump.maxSpeed * LR_JS_PRE_PRECISION);
+	int intAirtime = RoundToNearest(jump.duration * GetTickInterval() * LR_JS_AIRTIME_PRECISION);
 
 	Transaction txn = SQL_CreateTransaction();
-	int keepTop = 3; // TODO: Make this a constant
 
 	FormatEx(query, sizeof(query), sql_jumpstats_insert, steamAccountID, jump.type, mode, intDist, isBlockJump, jump.block, jump.strafes, intSync, intPre, intMax, intAirtime);
 	txn.AddQuery(query);
-	FormatEx(query, sizeof(query), sql_jumpstats_clean, steamAccountID, jump.type, mode, keepTop, keepTop);
+	FormatEx(query, sizeof(query), sql_jumpstats_clean, steamAccountID, jump.type, mode, LR_MAX_JUMPSTATS_HISTORY, LR_MAX_JUMPSTATS_HISTORY);
 	txn.AddQuery(query);
 
 	SQL_ExecuteTransaction(gH_DB, txn, _, TxnFailure_Generic, _, DBPrio_Low);
 
 	if (isDistancePB)
 	{
-		gI_PBJSCache[jump.jumper][mode][jump.type][JumpstatDB_Cache_Distance] = intDist;
+		gI_PBJSCache[jump.jumper][mode][jump.type][Jumpstat_Cache_Distance] = intDist;
 		GOKZ_PrintToChat(jump.jumper, true, "%t", "New Jump Record", jump.jumper, gC_JumpTypes[jump.type], jump.distance, gC_ModeNamesShort[mode]);
 	}
 
 	if (isBlockPB)
 	{
-		gI_PBJSCache[jump.jumper][mode][jump.type][JumpstatDB_Cache_Block] = jump.block;
-		gI_PBJSCache[jump.jumper][mode][jump.type][JumpstatDB_Cache_BlockDistance] = intDist;
+		gI_PBJSCache[jump.jumper][mode][jump.type][Jumpstat_Cache_Block] = jump.block;
+		gI_PBJSCache[jump.jumper][mode][jump.type][Jumpstat_Cache_BlockDistance] = intDist;
 		GOKZ_PrintToChat(jump.jumper, true, "%t", "New Block Jump Record", jump.jumper, gC_JumpTypes[jump.type], jump.block, gC_ModeNamesShort[mode]);
 	}
 

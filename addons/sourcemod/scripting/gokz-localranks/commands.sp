@@ -6,12 +6,11 @@ void RegisterCommands()
 	RegAdminCmd("sm_setnotcheater", CommandSetNotCheater, ADMFLAG_ROOT, "[KZ] Set a SteamID as not a cheater. Usage: !setnotcheater <STEAM_1:X:X>");
 	RegAdminCmd("sm_deletejump", CommandDeleteJump, ADMFLAG_ROOT, "[KZ] Remove a jumpstat by it's id. Usage: !deletejump <id>");
 	RegAdminCmd("sm_deletealljumps", CommandDeleteAllJumps, ADMFLAG_ROOT, "[KZ] Remove all jumpstats of a SteamID. Usage: !deletealljumps <STEAM_1:X:X>");
-	RegAdminCmd("sm_cachejs", CommandCacheJS, ADMFLAG_ROOT);
 }
 
 static Action CommandUpdateMapPool(int client, int args)
 {
-	DB_UpdateRankedMapPool(client);
+	UpdateRankedMapPool(client);
 	return Plugin_Handled;
 }
 
@@ -83,11 +82,5 @@ static Action CommandDeleteAllJumps(int client, int args)
 	}
 	DeleteAllJumps(client, steamAccountID);
 	GOKZ_PrintToChat(client, true, "%t", "All Jumps Deleted", steamID2);
-	return Plugin_Handled;
-}
-
-static Action CommandCacheJS(int client, int args)
-{
-	CachePBJumpStats(client);
 	return Plugin_Handled;
 }

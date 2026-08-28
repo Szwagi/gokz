@@ -1,7 +1,5 @@
 #include <sourcemod>
 
-//#include <geoip>
-
 #include <gokz/core>
 #include <gokz/localdb>
 
@@ -25,21 +23,14 @@ public Plugin myinfo =
 
 Database gH_DB = null;
 DatabaseType g_DBType = DatabaseType_None;
-bool gB_ClientPostAdminChecked[MAXPLAYERS + 1];
-int gI_DBCurrentMapID;
 char gC_CurrentMap[65];
 
-#include "gokz-localdb/db/sql.sp"
-
 #include "gokz-localdb/api.sp"
-#include "gokz-localdb/commands.sp"
-#include "gokz-localdb/options.sp"
-#include "gokz-localdb/insert_map_and_courses.sp"
+#include "gokz-localdb/sql.sp"
 
-#include "gokz-localdb/db/create_tables.sp"
-#include "gokz-localdb/db/setup_database.sp"
-#include "gokz-localdb/db/timer_setup.sp"
-#include "gokz-localdb/db/find_map.sp"
+#include "gokz-localdb/create_tables.sp"
+#include "gokz-localdb/find_map_course.sp"
+#include "gokz-localdb/insert_map_and_course.sp"
 
 
 
@@ -57,66 +48,50 @@ public void OnPluginStart()
 	LoadTranslations("gokz-localdb.phrases");
 	
 	CreateGlobalForwards();
-	RegisterCommands();
-
-	DB_SetupDatabase();
+	ConnectToDatabase();
 }
-
-
-
-// =====[ OTHER EVENTS ]=====
 
 public void OnMapStart()
 {
 	GetCurrentMapDisplayName(gC_CurrentMap, sizeof(gC_CurrentMap));
 
-	OnMapStart_InsertMapAndCourses();
+	OnMapStart_InsertMap();
 }
 
 public void GOKZ_OnCourseRegistered(int course)
 {
-	OnCourseRegistered_InsertMapAndCourses(course);
+	OnCourseRegistered_InsertCourse(course);
 }
 
-public void GOKZ_DB_OnMapSetup(int mapID)
+
+
+// =====[ PRIVATE ]=====
+
+static void ConnectToDatabase()
 {
-	for (int client = 1; client < MAXPLAYERS + 1; client++)
+	char error[255];
+	gH_DB = SQL_Connect("gokz", true, error, sizeof(error));
+	if (gH_DB == null)
 	{
-		if (IsValidClient(client) && !IsFakeClient(client) &&
-			gB_ClientPostAdminChecked[client] &&
-			GOKZ_GetOption(client, gC_DBOptionNames[DBOption_AutoLoadTimerSetup]) == DBOption_Enabled)
-		{
-			DB_LoadTimerSetup(client);
-		}
+		SetFailState("Database connection failed. Error: \"%s\".", error);
 	}
-}
 
-public void OnClientPostAdminCheck(int client)
-{
-	// We need this after OnClientPutInServer cause that's where the VBs get reset
-	gB_ClientPostAdminChecked[client] = true;
-	
-	// if (gB_MapSetUp && GOKZ_GetOption(client, gC_DBOptionNames[DBOption_AutoLoadTimerSetup]) == DBOption_Enabled)
-	// {
-	// 	DB_LoadTimerSetup(client);
-	// }
-}
+	char databaseType[8];
+	SQL_ReadDriver(gH_DB, databaseType, sizeof(databaseType));
+	if (StrEqual(databaseType, "sqlite", false))
+	{
+		g_DBType = DatabaseType_SQLite;
+	}
+	else if (StrEqual(databaseType, "mysql", false))
+	{
+		g_DBType = DatabaseType_MySQL;
+	}
+	else
+	{
+		SetFailState("Incompatible database driver. Use SQLite or MySQL.");
+	}
 
-public void GOKZ_OnOptionsLoaded(int client)
-{
-	// if (gB_MapSetUp && gB_ClientPostAdminChecked[client] && GOKZ_GetOption(client, gC_DBOptionNames[DBOption_AutoLoadTimerSetup]) == DBOption_Enabled)
-	// {
-	// 	DB_LoadTimerSetup(client);
-	// }
-}
-
-public void OnClientDisconnect(int client)
-{
-	gB_ClientPostAdminChecked[client] = false;
-}
-
-public void GOKZ_OnOptionsMenuReady(TopMenu topMenu)
-{
-	OnOptionsMenuReady_Options();
-	OnOptionsMenuReady_OptionsMenu(topMenu);
+	// We need to create tables first...
+	OnDatabaseConnect_CreateTables();
+	Call_OnDatabaseConnect();
 }

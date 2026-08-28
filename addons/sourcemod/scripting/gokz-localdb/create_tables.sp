@@ -1,10 +1,4 @@
-/*
-	Table creation and alteration.
-*/
-
-
-
-void DB_CreateTables()
+void OnDatabaseConnect_CreateTables()
 {
 	Transaction txn = SQL_CreateTransaction();
 	
@@ -27,4 +21,4 @@ void DB_CreateTables()
 	}
 	
 	SQL_ExecuteTransaction(gH_DB, txn, _, TxnFailure_Generic, _, DBPrio_High);
-} 
+}

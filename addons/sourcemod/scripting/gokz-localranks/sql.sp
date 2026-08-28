@@ -1,9 +1,3 @@
-/*
-	SQL query templates.
-*/
-
-
-
 // =====[ MAPS ]=====
 
 char sqlite_maps_alter1[] = "\
@@ -14,25 +8,22 @@ char mysql_maps_alter1[] = "\
 ALTER TABLE Maps \
     ADD InRankedPool TINYINT NOT NULL DEFAULT '0'";
 
-char sqlite_maps_insertranked[] = "\
-INSERT OR IGNORE INTO Maps \
-    (InRankedPool, Name) \
+char sql_maps_insertranked[] = "\
+INSERT INTO Maps (InRankedPool, Name) \
     VALUES (%d, '%s')";
 
-char sqlite_maps_updateranked[] = "\
-UPDATE OR IGNORE Maps \
+char sql_maps_updateranked[] = "\
+UPDATE Maps \
     SET InRankedPool=%d \
     WHERE Name = '%s'";
-
-char mysql_maps_upsertranked[] = "\
-INSERT INTO Maps (InRankedPool, Name) \
-    VALUES (%d, '%s') \
-    ON DUPLICATE KEY UPDATE \
-    InRankedPool=VALUES(InRankedPool)";
 
 char sql_maps_reset_mappool[] = "\
 UPDATE Maps \
     SET InRankedPool=0";
+
+char sql_maps_getallnames[] = "\
+SELECT Name \
+    FROM Maps";
 
 
 

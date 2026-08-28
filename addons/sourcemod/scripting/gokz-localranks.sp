@@ -37,33 +37,32 @@ char gC_CurrentMap[65];
 char gC_BeatRecordSound[256];
 
 float gF_PBTimesCache[MAXPLAYERS + 1][GOKZ_MAX_COURSES][MODE_COUNT][TIMETYPE_COUNT];
-int gI_PBJSCache[MAXPLAYERS + 1][MODE_COUNT][JUMPTYPE_COUNT][JUMPSTATDB_CACHE_COUNT];
-
-#include "gokz-localranks/db/sql.sp"
+int gI_PBJSCache[MAXPLAYERS + 1][MODE_COUNT][JUMPTYPE_COUNT][JUMPSTAT_CACHE_COUNT];
 
 #include "gokz-localranks/api.sp"
+#include "gokz-localranks/sql.sp"
 #include "gokz-localranks/commands.sp"
 #include "gokz-localranks/misc.sp"
+
+#include "gokz-localranks/cache_jump_stats.sp"
+#include "gokz-localranks/create_tables.sp"
+#include "gokz-localranks/delete_jump_stat.sp"
+#include "gokz-localranks/delete_time.sp"
+#include "gokz-localranks/insert_jump_stat.sp"
+#include "gokz-localranks/insert_time.sp"
 #include "gokz-localranks/missed_pb_time_tracking.sp"
+#include "gokz-localranks/open_jump_stats.sp"
 #include "gokz-localranks/open_jump_top.sp"
 #include "gokz-localranks/open_map_top.sp"
 #include "gokz-localranks/open_player_top.sp"
+#include "gokz-localranks/open_recent_records.sp"
+#include "gokz-localranks/print_average_times.sp"
 #include "gokz-localranks/print_pb_jumpstats.sp"
 #include "gokz-localranks/print_pb_times.sp"
-#include "gokz-localranks/print_average_times.sp"
-#include "gokz-localranks/open_jump_stats.sp"
-#include "gokz-localranks/upsert_player.sp"
-#include "gokz-localranks/create_tables.sp"
 #include "gokz-localranks/print_wr_times.sp"
-#include "gokz-localranks/open_recent_records.sp"
-#include "gokz-localranks/insert_time.sp"
-#include "gokz-localranks/delete_time.sp"
 #include "gokz-localranks/set_cheater.sp"
-#include "gokz-localranks/insert_jump_stat.sp"
-#include "gokz-localranks/delete_jump_stat.sp"
-#include "gokz-localranks/cache_jump_stats.sp"
-
-#include "gokz-localranks/db/update_ranked_map_pool.sp"
+#include "gokz-localranks/update_ranked_map_pool.sp"
+#include "gokz-localranks/upsert_player.sp"
 
 
 
@@ -128,7 +127,6 @@ public void GOKZ_OnTimerStart_Post(int client, int course)
 
 public void GOKZ_OnTimerEnd_Post(int client, int course, float runTime, int teleportsUsed)
 {
-	// This should really be part of the forward...
 	int mode = GOKZ_GetCoreOption(client, Option_Mode);
 
 	OnTimerEnd_InsertTime(client, course, mode, runTime, teleportsUsed);
@@ -143,7 +141,6 @@ public void GOKZ_OnTimerEnd_Post(int client, int course, float runTime, int tele
 
 public void GOKZ_JS_OnLanding(Jump jump)
 {
-	// This should really be part of the forward...
 	int mode = GOKZ_GetCoreOption(jump.jumper, Option_Mode);
 
 	OnLanding_InsertJumpStat(jump, mode);

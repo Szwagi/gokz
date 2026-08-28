@@ -56,10 +56,15 @@ static void TxnSuccess_InsertTime(Handle db, DataPack data, int numQueries, Hand
 	float proPBTimeDiff = data.ReadFloat();
 	delete data;
 
+	bool playRecordSound = false;
+
 	if (SQL_FetchRow(results[1]) && SQL_FetchRow(results[2]))
 	{
 		int rank = SQL_FetchInt(results[1], 0);
 		int maxRank = SQL_FetchInt(results[2], 0);
+
+		playRecordSound = playRecordSound || rank == 1;
+
 		if (nubPBTimeDiff < 0.0)
 		{
 			if (nubPBTimeDiff == -INFINITY)
@@ -95,6 +100,9 @@ static void TxnSuccess_InsertTime(Handle db, DataPack data, int numQueries, Hand
 	{
 		int rank = SQL_FetchInt(results[3], 0);
 		int maxRank = SQL_FetchInt(results[4], 0);
+
+		playRecordSound = playRecordSound || rank == 1;
+
 		if (proPBTimeDiff < 0.0)
 		{
 			if (proPBTimeDiff == -INFINITY)
@@ -124,5 +132,10 @@ static void TxnSuccess_InsertTime(Handle db, DataPack data, int numQueries, Hand
 				}
 			}
 		}
+	}
+
+	if (playRecordSound)
+	{
+		GOKZ_EmitSoundToAll(gC_BeatRecordSound, _, "Server Record");
 	}
 }

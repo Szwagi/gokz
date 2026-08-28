@@ -1,9 +1,7 @@
-
-// TODO(Szwagi):
 // If I remember correctly, SourceMod has a bug and view_as does not want to coerce function types. 
 // FindMapCourseSuccessCallback success
 // FindMapCourseFailedCallback failed
-void DB_FindMapCourse(const char[] mapSearch, int course, Function success, Function failed, any userData = 0, Handle plugin = null)
+void FindMapCourse(const char[] mapSearch, int course, Function success, Function failed, any userData = 0, Handle plugin = null)
 {
 	DataPack data = new DataPack();
 	data.WriteString(mapSearch);
@@ -21,10 +19,10 @@ void DB_FindMapCourse(const char[] mapSearch, int course, Function success, Func
 	FormatEx(query, sizeof(query), sql_maps_findmapcourse, course, searchEscaped, searchEscaped);
 	txn.AddQuery(query);
 	
-	SQL_ExecuteTransaction(gH_DB, txn, DB_TxnSuccess_FindMap, TxnFailure_Generic_DataPack, data, DBPrio_Low);
+	SQL_ExecuteTransaction(gH_DB, txn, TxnSuccess_FindMap, TxnFailure_Generic_DataPack, data, DBPrio_Low);
 }
 
-public void DB_TxnSuccess_FindMap(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
+public void TxnSuccess_FindMap(Handle db, DataPack data, int numQueries, Handle[] results, any[] queryData)
 {
 	char mapSearch[65];
 

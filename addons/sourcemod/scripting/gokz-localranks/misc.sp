@@ -32,8 +32,3 @@ static bool LoadSounds()
 	delete kv;
 	return true;
 }
-
-static void PlayBeatRecordSound()
-{
-	GOKZ_EmitSoundToAll(gC_BeatRecordSound, _, "Server Record");
-}

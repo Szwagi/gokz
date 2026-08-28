@@ -286,7 +286,7 @@ void GOKZ_AC_OnPlayerSuspected_Recording(int client, ACReason reason)
 	SaveRecordingOfCheater(client, reason);
 }
 
-void GOKZ_DB_OnJumpstatPB_Recording(int client, int jumptype, float distance, int block, int strafes, float sync, float pre, float max, int airtime)
+void GOKZ_LR_OnJumpstatPB_Recording(int client, int jumptype, float distance, int block, int strafes, float sync, float pre, float max, int airtime)
 {
 	DataPack data = new DataPack();
 	data.WriteCell(GetClientUserId(client));
@@ -515,7 +515,7 @@ static bool SaveRecordingOfCheater(int client, ACReason reason)
 static bool SaveRecordingOfJump(int client, int jumptype, float distance, int block, int strafes, float sync, float pre, float max, int airtime)
 {
 	// Just cause I know how buggy jumpstats can be
-	int airtimeTicks = RoundToNearest((float(airtime) / GOKZ_DB_JS_AIRTIME_PRECISION) * tickrate);
+	int airtimeTicks = RoundToNearest((float(airtime) / LR_JS_AIRTIME_PRECISION) * tickrate);
 	if (airtimeTicks + 2 * preAndPostRunTickCount >= maxCheaterReplayTicks)
 	{
 		LogError("WARNING: Invalid airtime (this is probably a bugged jump, please report it!).");

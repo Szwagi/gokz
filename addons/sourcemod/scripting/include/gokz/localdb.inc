@@ -20,89 +20,7 @@ enum DatabaseType
 	DatabaseType_SQLite
 };
 
-enum
-{
-	JumpstatDB_Lookup_JumpID = 0, 
-	JumpstatDB_Lookup_Distance, 
-	JumpstatDB_Lookup_Block
-};
-
-enum
-{
-	JumpstatDB_FindPlayer_SteamID32 = 0, 
-	JumpstatDB_FindPlayer_Alias
-};
-
-enum
-{
-	JumpstatDB_Top20_JumpID = 0,
-	JumpstatDB_Top20_SteamID, 
-	JumpstatDB_Top20_Alias, 
-	JumpstatDB_Top20_Block, 
-	JumpstatDB_Top20_Distance, 
-	JumpstatDB_Top20_Strafes, 
-	JumpstatDB_Top20_Sync, 
-	JumpstatDB_Top20_Pre, 
-	JumpstatDB_Top20_Max, 
-	JumpstatDB_Top20_Air
-};
-
-enum
-{
-	JumpstatDB_PBMenu_JumpID = 0,
-	JumpstatDB_PBMenu_JumpType,
-	JumpstatDB_PBMenu_Distance,
-	JumpstatDB_PBMenu_Strafes,
-	JumpstatDB_PBMenu_Sync,
-	JumpstatDB_PBMenu_Pre,
-	JumpstatDB_PBMenu_Max,
-	JumpstatDB_PBMenu_Air
-};
-
-enum
-{
-	JumpstatDB_BlockPBMenu_JumpID = 0,
-	JumpstatDB_BlockPBMenu_JumpType,
-	JumpstatDB_BlockPBMenu_Block,
-	JumpstatDB_BlockPBMenu_Distance,
-	JumpstatDB_BlockPBMenu_Strafes,
-	JumpstatDB_BlockPBMenu_Sync,
-	JumpstatDB_BlockPBMenu_Pre,
-	JumpstatDB_BlockPBMenu_Max,
-	JumpstatDB_BlockPBMenu_Air
-};
-
-enum
-{
-	JumpstatDB_Cache_Distance = 0, 
-	JumpstatDB_Cache_Block, 
-	JumpstatDB_Cache_BlockDistance, 
-	JUMPSTATDB_CACHE_COUNT
-};
-
-enum
-{
-	TimerSetupDB_GetVBPos_SteamID = 0, 
-	TimerSetupDB_GetVBPos_MapID, 
-	TimerSetupDB_GetVBPos_Course, 
-	TimerSetupDB_GetVBPos_IsStart, 
-	TimerSetupDB_GetVBPos_PositionX, 
-	TimerSetupDB_GetVBPos_PositionY, 
-	TimerSetupDB_GetVBPos_PositionZ
-};
-
-enum
-{
-	TimerSetupDB_GetStartPos_SteamID = 0, 
-	TimerSetupDB_GetStartPos_MapID, 
-	TimerSetupDB_GetStartPos_PositionX, 
-	TimerSetupDB_GetStartPos_PositionY, 
-	TimerSetupDB_GetStartPos_PositionZ, 
-	TimerSetupDB_GetStartPos_Angle0, 
-	TimerSetupDB_GetStartPos_Angle1
-};
-
-enum DBOption:
+enum DBOption
 {
 	DBOption_AutoLoadTimerSetup = 0, 
 	DBOPTION_COUNT
@@ -117,14 +35,24 @@ enum
 
 
 
-// =====[ CONSTANTS ]=====
+// =====[ TYPES ]=====
 
-#define GOKZ_DB_JS_DISTANCE_PRECISION 10000
-#define GOKZ_DB_JS_SYNC_PRECISION 100
-#define GOKZ_DB_JS_PRE_PRECISION 100
-#define GOKZ_DB_JS_MAX_PRECISION 100
-#define GOKZ_DB_JS_AIRTIME_PRECISION 10000
-#define GOKZ_DB_JS_MAX_JUMPS_PER_PLAYER 100
+typeset GetVBPositionCallback
+{
+	function Action(int client, const float position[3], int course, bool isStart);
+};
+
+typeset GetStartPositionCallback
+{
+	function Action(int client, const float position[3], const float angles[3]);
+};
+
+typedef FindMapCourseSuccessCallback = function void(const char[] mapName, int course, any userData);
+typedef FindMapCourseFailedCallback = function void(const char[] mapSearch, int course, bool mapFound, const char[] mapName, any userData);
+
+
+
+// =====[ CONSTANTS ]=====
 
 stock char gC_DBOptionNames[DBOPTION_COUNT][] = 
 {
@@ -153,94 +81,16 @@ stock char gC_DBOptionPhrases[DBOPTION_COUNT][] =
 
 
 
-// =====[ TYPES ]=====
-
-typeset GetVBPositionCallback
-{
-	function Action(int client, const float position[3], int course, bool isStart);
-};
-
-typeset GetStartPositionCallback
-{
-	function Action(int client, const float position[3], const float angles[3]);
-};
-
-typedef FindMapCourseSuccessCallback = function void(const char[] mapName, int course, any userData);
-typedef FindMapCourseFailedCallback = function void(const char[] mapSearch, int course, bool mapFound, const char[] mapName, any userData);
-
-
-
 // =====[ FORWARDS ]=====
 
-/**
- * Called when gokz-localdb has connected to the database.
- * Use GOKZ_DB_GetDatabase to get a clone of the database handle.
- *
- * @param DBType		Database type.
- */
 forward void GOKZ_DB_OnDatabaseConnect(DatabaseType DBType);
 
-/**
- * Called when the current map is ready for database interaction.
- * At this point, the map is present and updated in the "Maps" table.
- *
- * @param mapID			MapID from the "Maps" table.
- */
-forward void GOKZ_DB_OnMapSetup(int mapID);
-
-/**
- * Called when jumpstat PB has been achieved.
- *
- * @param client		Client index.
- * @param jumptype		Type of the jump.
- * @param mode			Mode the jump was performed in.
- * @param distance		Distance jumped.
- * @param block			The size of the block jumped across.
- * @param strafes		The amount of strafes used.
- * @param sync			Keyboard/mouse synchronisation of the jump.
- * @param pre			Speed at takeoff.
- * @param max			Maximum speed during the jump.
- * @param airtime		Amount of time spend airborne.
- * @param isDistancePB  Is a new distance PB.
- * @param isBlockPB     Is a new block PB.
- */
-forward void GOKZ_DB_OnJumpstatPB(
-	int client,
-	int jumptype,
-	int mode,
-	float distance,
-	int block,
-	int strafes,
-	float sync,
-	float pre,
-	float max,
-	int airtime,
-	bool isDistancePB,
-	bool isBlockPB);
 
 
 // =====[ NATIVES ]=====
 
-/**
- * Gets a clone of the GOKZ local database handle.
- *
- * @param database		Database handle, or null if connection hasn't been made.
- */
 native Database GOKZ_DB_GetDatabase();
-
-/**
- * Gets the GOKZ local database type.
- *
- * @return				Database type.
- */
 native DatabaseType GOKZ_DB_GetDatabaseType();
-
-/**
- * Gets the current map's MapID as in the "Maps" table.
- *
- * @return				MapID from the "Maps" table.
- */
-native int GOKZ_DB_GetCurrentMapID();
 
 native void GOKZ_DB_FindMapCourse(const char[] mapSearch, int course, FindMapCourseSuccessCallback success, FindMapCourseFailedCallback failed, any data);
 
@@ -248,36 +98,24 @@ native void GOKZ_DB_FindMapCourse(const char[] mapSearch, int course, FindMapCou
 
 // =====[ STOCKS ]=====
 
-/* Error report callback for failed transactions */
 stock void TxnFailure_Generic(Handle db, any data, int numQueries, const char[] error, int failIndex, any[] queryData)
 {
 	LogError("Database transaction error: %s", error);
 }
 
-/* Error report callback for failed transactions which deletes the DataPack */
 stock void TxnFailure_Generic_DataPack(Handle db, DataPack data, int numQueries, const char[] error, int failIndex, any[] queryData)
 {
 	delete data;
 	LogError("Database transaction error: %s", error);
 }
 
-/**
- * Converts a time float (seconds) to an integer (milliseconds).
- *
- * @param time			Time in seconds.
- * @return				Time in milliseconds.
- */
+// Converts a time float (seconds) to an integer (milliseconds).
 stock int GOKZ_DB_TimeFloatToInt(float time)
 {
 	return RoundFloat(time * 1000.0);
 }
 
-/**
- * Converts a time integer (milliseconds) to a float (seconds).
- *
- * @param time			Time in milliseconds.
- * @return				Time in seconds.
- */
+// Converts a time integer (milliseconds) to a float (seconds).
 stock float GOKZ_DB_TimeIntToFloat(int time)
 {
 	return time / 1000.0;
@@ -303,6 +141,5 @@ public void __pl_gokz_localdb_SetNTVOptional()
 {
 	MarkNativeAsOptional("GOKZ_DB_GetDatabase");
 	MarkNativeAsOptional("GOKZ_DB_GetDatabaseType");
-	MarkNativeAsOptional("GOKZ_DB_GetCurrentMapID");
 }
 #endif

@@ -56,7 +56,7 @@ static void DB_TxnSuccess_OpenJumpStatsResultsMenu(Handle db, DataPack data, int
 	while (SQL_FetchRow(results[0]))
 	{
 		int jumpType = SQL_FetchInt(results[0], 0);
-		float distance = float(SQL_FetchInt(results[0], 1)) / GOKZ_DB_JS_DISTANCE_PRECISION;
+		float distance = float(SQL_FetchInt(results[0], 1)) / LR_JS_DISTANCE_PRECISION;
 		
 		if (blockJumps)
 		{

@@ -60,14 +60,24 @@ static void TxnSuccess_CachePBs(Handle db, DataPack data, int numQueries, Handle
 	{
 		int course = SQL_FetchInt(results[0], 1);
 		int mode = SQL_FetchInt(results[0], 2);
-		gF_PBTimesCache[client][course][mode][TimeType_Nub] = GOKZ_DB_TimeIntToFloat(SQL_FetchInt(results[0], 0));
+		float runTime = GOKZ_DB_TimeIntToFloat(SQL_FetchInt(results[0], 0));
+
+		if (gF_PBTimesCache[client][course][mode][TimeType_Nub] > runTime)
+		{
+			gF_PBTimesCache[client][course][mode][TimeType_Nub] = runTime;
+		}
 	}
 	
 	while (SQL_FetchRow(results[1]))
 	{
 		int course = SQL_FetchInt(results[1], 1);
 		int mode = SQL_FetchInt(results[1], 2);
-		gF_PBTimesCache[client][course][mode][TimeType_Pro] = GOKZ_DB_TimeIntToFloat(SQL_FetchInt(results[1], 0));
+		float runTime = GOKZ_DB_TimeIntToFloat(SQL_FetchInt(results[1], 0));
+
+		if (gF_PBTimesCache[client][course][mode][TimeType_Pro] > runTime)
+		{
+			gF_PBTimesCache[client][course][mode][TimeType_Pro] = runTime;
+		}
 	}
 } 
 

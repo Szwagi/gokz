@@ -1,10 +1,11 @@
 void OnClientConnected_CacheJumpStats(int client)
 {
+	
 	for (int mode = 0; mode < MODE_COUNT; mode += 1)
 	{
 		for (int type = 0; type < JUMPTYPE_COUNT; type += 1)
 		{
-			for (int cache = 0; cache < JUMPSTATDB_CACHE_COUNT; cache += 1)
+			for (int cache = 0; cache < JUMPSTAT_CACHE_COUNT; cache += 1)
 			{
 				gI_PBJSCache[client][mode][type][cache] = 0;
 			}
@@ -17,8 +18,7 @@ void OnClientAuthorized_CacheJumpStats(int client)
 	CachePBJumpStats(client);
 }
 
-// TODO static
-void CachePBJumpStats(int client)
+static void CachePBJumpStats(int client)
 {
 	char query[1024];
 
@@ -48,8 +48,10 @@ static void TxnSuccess_CachePBJumpStats(Handle db, int userID, int numQueries, H
 		int mode = SQL_FetchInt(results[0], 1);
 		int jumpType = SQL_FetchInt(results[0], 2);
 		
-		PrintToServer("[%s][%s][%s] = %f", gC_ModeNamesShort[mode], gC_JumpTypesShort[jumpType], "Distance", float(intDistance)/float(GOKZ_DB_JS_DISTANCE_PRECISION));
-		gI_PBJSCache[client][mode][jumpType][JumpstatDB_Cache_Distance] = intDistance;
+		if (gI_PBJSCache[client][mode][jumpType][Jumpstat_Cache_Distance] < intDistance)
+		{
+			gI_PBJSCache[client][mode][jumpType][Jumpstat_Cache_Distance] = intDistance;
+		}
 	}
 	
 	while (SQL_FetchRow(results[1]))
@@ -59,9 +61,12 @@ static void TxnSuccess_CachePBJumpStats(Handle db, int userID, int numQueries, H
 		int jumpType = SQL_FetchInt(results[1], 2);
 		int block = SQL_FetchInt(results[1], 3);
 		
-		PrintToServer("[%s][%s][%s] = %d", gC_ModeNamesShort[mode], gC_JumpTypesShort[jumpType], "Block", block);
-		PrintToServer("[%s][%s][%s] = %f", gC_ModeNamesShort[mode], gC_JumpTypesShort[jumpType], "BlockDistance", float(intDistance)/float(GOKZ_DB_JS_DISTANCE_PRECISION));
-		gI_PBJSCache[client][mode][jumpType][JumpstatDB_Cache_Block] = block;
-		gI_PBJSCache[client][mode][jumpType][JumpstatDB_Cache_BlockDistance] = intDistance;
+		if (gI_PBJSCache[client][mode][jumpType][Jumpstat_Cache_Block] < block
+			|| (gI_PBJSCache[client][mode][jumpType][Jumpstat_Cache_Block] == block
+				&& gI_PBJSCache[client][mode][jumpType][Jumpstat_Cache_BlockDistance] < intDistance))
+		{
+			gI_PBJSCache[client][mode][jumpType][Jumpstat_Cache_Block] = block;
+			gI_PBJSCache[client][mode][jumpType][Jumpstat_Cache_BlockDistance] = intDistance;
+		}
 	}
 }
