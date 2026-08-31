@@ -2,7 +2,7 @@
 	Volume options for various GOKZ sounds.
 */
 
-public Action GOKZ_OnEmitSoundToClient(int client, const char[] sample, float &volume, const char[] description)
+public Action GOKZ_OnEmitSoundToClient(int client, const char[] sample, float &volume, const char[] description, int &pitch)
 {
 	int volumeFactor = 10;
 	if (StrEqual(description, "Checkpoint") || StrEqual(description, "Set Start Position"))

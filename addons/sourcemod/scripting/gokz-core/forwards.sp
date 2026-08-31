@@ -82,7 +82,7 @@ void CreateGlobalForwards()
 	H_OnOptionsMenuReady = new GlobalForward("GOKZ_OnOptionsMenuReady", ET_Ignore, Param_Cell);
 	H_OnCourseRegistered = new GlobalForward("GOKZ_OnCourseRegistered", ET_Ignore, Param_Cell);
 	H_OnRunInvalidated = new GlobalForward("GOKZ_OnRunInvalidated", ET_Ignore, Param_Cell);
-	H_OnEmitSoundToClient = new GlobalForward("GOKZ_OnEmitSoundToClient", ET_Hook, Param_Cell, Param_String, Param_FloatByRef, Param_String);
+	H_OnEmitSoundToClient = new GlobalForward("GOKZ_OnEmitSoundToClient", ET_Hook, Param_Cell, Param_String, Param_FloatByRef, Param_String, Param_CellByRef);
 }
 
 void Call_GOKZ_OnOptionsLoaded(int client)
@@ -390,12 +390,13 @@ void Call_GOKZ_OnRunInvalidated(int client)
 	Call_Finish();
 }
 
-void Call_GOKZ_OnEmitSoundToClient(int client, const char[] sample, float &volume, const char[] description, Action &result)
+void Call_GOKZ_OnEmitSoundToClient(int client, const char[] sample, float &volume, const char[] description, int &pitch, Action &result)
 {
 	Call_StartForward(H_OnEmitSoundToClient);
 	Call_PushCell(client);
 	Call_PushString(sample);
 	Call_PushFloatRef(volume);
 	Call_PushString(description);
+	Call_PushCellRef(pitch);
 	Call_Finish(result);
 }

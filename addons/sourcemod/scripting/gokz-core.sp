@@ -146,7 +146,6 @@ public void OnClientPutInServer(int client)
 	OnClientPutInServer_Teleports(client);
 	OnClientPutInServer_JoinTeam(client);
 	OnClientPutInServer_FirstSpawn(client);
-	OnClientPutInServer_VirtualButtons(client);
 	OnClientPutInServer_Options(client);
 	OnClientPutInServer_MapTriggers(client);
 	OnClientPutInServer_Triggerfix(client);
@@ -392,6 +391,7 @@ public void OnEntitySpawnedPost(int entity)
 public void OnClientConnected(int client)
 {
 	OnClientConnected_Triggerfix(client);
+	OnClientConnected_VirtualButtons(client);
 }
 
 public void OnRoundStart(Event event, const char[] name, bool dontBroadcast) // round_start post no copy hook

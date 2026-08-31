@@ -51,7 +51,7 @@ int GetCurrentTimeType(int client)
 	return TimeType_Nub;
 }
 
-bool TimerStart(int client, int course, bool allowMidair = false, bool playSound = true)
+bool TimerStart(int client, int course, bool allowMidair = false, bool playSound = true, float soundVolume = SNDVOL_NORMAL, int soundPitch = SNDPITCH_NORMAL)
 {
 	if (!IsPlayerAlive(client)
 		 || JustStartedTimer(client)
@@ -84,7 +84,7 @@ bool TimerStart(int client, int course, bool allowMidair = false, bool playSound
 	validTime[client] = true;
 	if (playSound)
 	{
-		PlayTimerStartSound(client);
+		PlayTimerStartSound(client, soundVolume, soundPitch);
 	}
 	
 	// Call Post Forward
@@ -93,7 +93,7 @@ bool TimerStart(int client, int course, bool allowMidair = false, bool playSound
 	return true;
 }
 
-bool TimerEnd(int client, int course)
+bool TimerEnd(int client, int course, bool playSound = true)
 {
 	if (!IsPlayerAlive(client))
 	{
@@ -102,8 +102,10 @@ bool TimerEnd(int client, int course)
 	
 	if (!timerRunning[client] || course != currentCourse[client])
 	{
-		PlayTimerFalseEndSound(client);
-		lastFalseEndTime[client] = GetGameTime();
+		if (playSound)
+		{
+			PlayTimerFalseEndSound(client);
+		}
 		return false;
 	}
 	
@@ -120,16 +122,21 @@ bool TimerEnd(int client, int course)
 	
 	if (!validTime[client])
 	{
-		PlayTimerFalseEndSound(client);
-		lastFalseEndTime[client] = GetGameTime();
+		if (playSound)
+		{
+			PlayTimerFalseEndSound(client);
+		}
 		TimerStop(client, false);
 		return false;
 	}
 	// End Timer
 	timerRunning[client] = false;
 	lastEndTime[client] = GetGameTime();
-	PlayTimerEndSound(client);
-	
+	if (playSound)
+	{
+		PlayTimerEndSound(client);
+	}
+
 	if (!IsFakeClient(client))
 	{
 		// Print end timer message
@@ -175,13 +182,30 @@ void TimerStopAll(bool playSound = true)
 	}
 }
 
-void PlayTimerStartSound(int client)
+void PlayTimerStartSound(int client, float volume = 1.0, int pitch = SNDPITCH_NORMAL)
 {
 	if (GetGameTime() - lastStartSoundTime[client] > GOKZ_TIMER_SOUND_COOLDOWN)
 	{
-		GOKZ_EmitSoundToClient(client, gC_ModeStartSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer Start");
-		GOKZ_EmitSoundToClientSpectators(client, gC_ModeStartSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer Start");
+		GOKZ_EmitSoundToClient(client, gC_ModeStartSounds[GOKZ_GetCoreOption(client, Option_Mode)], volume, "Timer Start", pitch);
+		GOKZ_EmitSoundToClientSpectators(client, gC_ModeStartSounds[GOKZ_GetCoreOption(client, Option_Mode)], volume, "Timer Start", pitch);
 		lastStartSoundTime[client] = GetGameTime();
+	}
+}
+
+void PlayTimerEndSound(int client)
+{
+	GOKZ_EmitSoundToClient(client, gC_ModeEndSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer End");
+	GOKZ_EmitSoundToClientSpectators(client, gC_ModeEndSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer End");
+}
+
+void PlayTimerFalseEndSound(int client)
+{
+	if (!JustEndedTimer(client)
+		 && (GetGameTime() - lastFalseEndTime[client]) > GOKZ_TIMER_SOUND_COOLDOWN)
+	{
+		GOKZ_EmitSoundToClient(client, gC_ModeFalseEndSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer False End");
+		GOKZ_EmitSoundToClientSpectators(client, gC_ModeFalseEndSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer False End");
+		lastFalseEndTime[client] = GetGameTime();
 	}
 }
 
@@ -297,22 +321,6 @@ static bool JustStartedTimer(int client)
 static bool JustEndedTimer(int client)
 {
 	return GetGameTime() - lastEndTime[client] < 1.0;
-}
-
-static void PlayTimerEndSound(int client)
-{
-	GOKZ_EmitSoundToClient(client, gC_ModeEndSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer End");
-	GOKZ_EmitSoundToClientSpectators(client, gC_ModeEndSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer End");
-}
-
-static void PlayTimerFalseEndSound(int client)
-{
-	if (!JustEndedTimer(client)
-		 && (GetGameTime() - lastFalseEndTime[client]) > GOKZ_TIMER_SOUND_COOLDOWN)
-	{
-		GOKZ_EmitSoundToClient(client, gC_ModeFalseEndSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer False End");
-		GOKZ_EmitSoundToClientSpectators(client, gC_ModeFalseEndSounds[GOKZ_GetCoreOption(client, Option_Mode)], _, "Timer False End");
-	}
 }
 
 static void PlayTimerStopSound(int client)

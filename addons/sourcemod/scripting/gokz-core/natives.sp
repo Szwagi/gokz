@@ -16,10 +16,6 @@ void CreateNatives()
 	CreateNative("GOKZ_StopTimerAll", Native_StopTimerAll);
 	CreateNative("GOKZ_TeleportToStart", Native_TeleportToStart);
 	CreateNative("GOKZ_TeleportToSearchStart", Native_TeleportToSearchStart);
-	CreateNative("GOKZ_GetVirtualButtonPosition", Native_GetVirtualButtonPosition);
-	CreateNative("GOKZ_SetVirtualButtonPosition", Native_SetVirtualButtonPosition);
-	CreateNative("GOKZ_ResetVirtualButtonPosition", Native_ResetVirtualButtonPosition);	
-	CreateNative("GOKZ_LockVirtualButtons", Native_LockVirtualButtons);
 	CreateNative("GOKZ_GetStartPosition", Native_GetStartPosition);
 	CreateNative("GOKZ_SetStartPosition", Native_SetStartPosition);
 	CreateNative("GOKZ_TeleportToEnd", Native_TeleportToEnd);
@@ -185,7 +181,7 @@ public int Native_StartTimer(Handle plugin, int numParams)
 		return view_as<int>(false);
 	}
 	
-	return view_as<int>(TimerStart(GetNativeCell(1), GetNativeCell(2), GetNativeCell(3)));
+	return view_as<int>(TimerStart(GetNativeCell(1), GetNativeCell(2), GetNativeCell(3), GetNativeCell(4), GetNativeCell(5), GetNativeCell(6)));
 }
 
 public int Native_EndTimer(Handle plugin, int numParams)
@@ -218,38 +214,6 @@ public int Native_TeleportToStart(Handle plugin, int numParams)
 public int Native_TeleportToSearchStart(Handle plugin, int numParams)
 {
 	TeleportToSearchStart(GetNativeCell(1), GetNativeCell(2));
-	return 0;
-}
-
-public int Native_GetVirtualButtonPosition(Handle plugin, int numParams)
-{
-	int course;
-	float position[3];
-	
-	course = GetVirtualButtonPosition(GetNativeCell(1), position, GetNativeCell(3));
-	SetNativeArray(2, position, sizeof(position));
-	
-	return course;
-}
-
-public int Native_SetVirtualButtonPosition(Handle plugin, int numParams)
-{
-	float position[3];
-	
-	GetNativeArray(2, position, sizeof(position));
-	SetVirtualButtonPosition(GetNativeCell(1), position, GetNativeCell(3), view_as<bool>(GetNativeCell(4)));
-	return 0;
-}
-
-public int Native_ResetVirtualButtonPosition(Handle plugin, int numParams)
-{
-	ResetVirtualButtonPosition(GetNativeCell(1), GetNativeCell(2));
-	return 0;
-}
-
-public int Native_LockVirtualButtons(Handle plugin, int numParams)
-{
-	LockVirtualButtons(GetNativeCell(1));
 	return 0;
 }
 
@@ -614,19 +578,22 @@ public int Native_EmitSoundToClient(Handle plugin, int numParams)
 	char description[64];
 	GetNativeString(4, description, sizeof(description));
 
+	int pitch = GetNativeCell(5);
+	int newPitch = pitch;
+
 	Action result;
 	
-	Call_GOKZ_OnEmitSoundToClient(client, sample, newVolume, description, result);
+	Call_GOKZ_OnEmitSoundToClient(client, sample, newVolume, description, newPitch, result);
 	if (result == Plugin_Stop)
 	{
 		return 0;
 	}
 	if (result == Plugin_Changed)
 	{
-		EmitSoundToClient(client, sample, _, _, _, _, newVolume);
+		EmitSoundToClient(client, sample, _, _, _, _, newVolume, newPitch);
 		return 0;
 	}
-	EmitSoundToClient(client, sample, _, _, _, _, volume);
+	EmitSoundToClient(client, sample, _, _, _, _, volume, pitch);
 	return 0;
 }
 

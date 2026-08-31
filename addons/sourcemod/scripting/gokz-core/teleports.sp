@@ -465,9 +465,9 @@ void TeleportToStart(int client)
 	}
 	
 	if (startType[client] != StartPositionType_MapButton
-		&& (!InRangeOfVirtualStart(client) || !CanReachVirtualStart(client)))
+		&& !IsInsideVirtualStart(client, GetCurrentCourse(client)))
 	{
-		GOKZ_StopTimer(client, false);
+		GOKZ_StopTimer(client, true);
 	}
 	
 	// Call Post Forward

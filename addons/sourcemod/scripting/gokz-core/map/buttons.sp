@@ -113,7 +113,7 @@ public void OnBonusEndButtonPress(const char[] name, int caller, int activator, 
 
 static void ProcessStartButtonPress(int client, int course)
 {
-	if (GOKZ_StartTimer(client, course))
+	if (GOKZ_StartTimer(client, course, .soundVolume = 0.25, .soundPitch = 85))
 	{
 		// Only calling on success is intended behaviour (and prevents virtual button exploits)
 		OnStartButtonPress_Teleports(client, course);

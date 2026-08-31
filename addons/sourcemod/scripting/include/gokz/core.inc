@@ -894,10 +894,11 @@ forward void GOKZ_OnRunInvalidated(int client);
  * @param sample			Sound file name relative to the "sound" folder.
  * @param volume			Sound volume.
  * @param description		Optional description.
+ * @param pitch				Sound pitch.
  * @return					Plugin_Continue to allow the sound to be played, Plugin_Stop to block it, 
  *							Plugin_Changed when any parameter has been modified.
  */
-forward Action GOKZ_OnEmitSoundToClient(int client, const char[] sample, float &volume, const char[] description);
+forward Action GOKZ_OnEmitSoundToClient(int client, const char[] sample, float &volume, const char[] description, int &pitch);
 
 
 // =====[ NATIVES ]=====
@@ -992,10 +993,13 @@ native void GOKZ_PrintToChatAndLog(int client, bool addPrefix, const char[] form
  *
  * @param client    	Client index.
  * @param course    	Course number.
- * @param allowMidair	Whether player is allowed to start timer midair.
+ * @param allowOffGround Whether player is allowed to start timer midair.
+ * @param playSound    	Play the timer start sound.
+ * @param soundVolume   Timer start sound volume.
+ * @param soundPitch    Timer start sound pitch.
  * @return				Whether player's timer was started.
  */
-native bool GOKZ_StartTimer(int client, int course, bool allowOffGround = false);
+native bool GOKZ_StartTimer(int client, int course, bool allowOffGround = false, bool playSound = true, float soundVolume = 1.0, int soundPitch = SNDPITCH_NORMAL);
 
 /**
  * Ends a player's timer for a course on the current map.
@@ -1178,41 +1182,6 @@ native void GOKZ_TeleportToStart(int client);
  * @param course		Course index.
  */
 native void GOKZ_TeleportToSearchStart(int client, int course);
-
-/**
- * Gets the virtual button position the player currently has.
- *
- * @param client    	Client index.
- * @param position		Returns the client's virtual button position.
- * @param isStart		True to get the start button position, false for the end button.
- * @return				The course the button belongs to.
- */
-native int GOKZ_GetVirtualButtonPosition(int client, float position[3], bool isStart);
-
-/**
- * Sets the virtual button position the player currently has.
- *
- * @param client    	Client index.
- * @param position		The client's virtual button position.
- * @param course		The course the virtual button belongs to.
- * @param isStart		True to get the start button position, false for the end button.
- */
-native void GOKZ_SetVirtualButtonPosition(int client, const float position[3], int course, bool isStart);
-
-/**
- * Resets the player's virtual button.
- *
- * @param client    	Client index.
- * @param isStart		True to get the start button position, false for the end button.
- */
-native void GOKZ_ResetVirtualButtonPosition(int client, bool isStart);
-
-/**
- * Locks the virtual button position of a player.
- *
- * @param client    	Client index.
- */
-native void GOKZ_LockVirtualButtons(int client);
 
 /**
  * Gets the start position the player currently has.
@@ -1519,8 +1488,9 @@ native void GOKZ_JoinTeam(int client, int team, bool restorePos = true, bool for
  * @param sample			Sound file name relative to the "sound" folder.
  * @param volume			Sound volume.
  * @param description		Optional description.
+ * @param pitch             Sound pitch.
  */
-native void GOKZ_EmitSoundToClient(int client, const char[] sample, float volume = SNDVOL_NORMAL, const char[] description = "");
+native void GOKZ_EmitSoundToClient(int client, const char[] sample, float volume = SNDVOL_NORMAL, const char[] description = "", int pitch = SNDPITCH_NORMAL);
 
 
 // =====[ STOCKS ]=====
@@ -1819,14 +1789,15 @@ stock void GOKZ_EmitSoundToAll(const char[] sample, float volume = SNDVOL_NORMAL
  * @param sample			Sound file name relative to the "sound" folder.
  * @param volume			Sound volume.
  * @param description		Optional description.
+ * @param pitch				Sound pitch.
  */
-stock void GOKZ_EmitSoundToClientSpectators(int client, const char[] sample, float volume = SNDVOL_NORMAL, const char[] description = "")
+stock void GOKZ_EmitSoundToClientSpectators(int client, const char[] sample, float volume = SNDVOL_NORMAL, const char[] description = "", int pitch = SNDPITCH_NORMAL)
 {
 	for (int i = 1; i <= MaxClients; i++)
 	{
 		if (IsValidClient(i) && GetObserverTarget(i) == client)
 		{
-			GOKZ_EmitSoundToClient(i, sample, volume);
+			GOKZ_EmitSoundToClient(i, sample, volume, description, pitch);
 		}
 	}
 }
@@ -1862,10 +1833,6 @@ public void __pl_gokz_core_SetNTVOptional()
 	MarkNativeAsOptional("GOKZ_StopTimerAll");
 	MarkNativeAsOptional("GOKZ_TeleportToStart");
 	MarkNativeAsOptional("GOKZ_TeleportToSearchStart");
-	MarkNativeAsOptional("GOKZ_GetVirtualButtonPosition");
-	MarkNativeAsOptional("GOKZ_SetVirtualButtonPosition");
-	MarkNativeAsOptional("GOKZ_ResetVirtualButtonPosition");
-	MarkNativeAsOptional("GOKZ_LockVirtualButtons");
 	MarkNativeAsOptional("GOKZ_GetStartPosition");
 	MarkNativeAsOptional("GOKZ_SetStartPosition");
 	MarkNativeAsOptional("GOKZ_GetStartPositionType");

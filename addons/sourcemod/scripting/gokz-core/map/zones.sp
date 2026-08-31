@@ -163,13 +163,11 @@ static void ProcessStartZoneEndTouch(int client, int course)
 	}
 
 	GOKZ_StartTimer(client, course, true);
-	GOKZ_ResetVirtualButtonPosition(client, true);
 }
 
 static void ProcessEndZoneStartTouch(int client, int course)
 {
 	GOKZ_EndTimer(client, course);
-	GOKZ_ResetVirtualButtonPosition(client, false);
 }
 
 static int GetStartZoneBonusNumber(int entity)
@@ -180,4 +178,4 @@ static int GetStartZoneBonusNumber(int entity)
 static int GetEndZoneBonusNumber(int entity)
 {
 	return GOKZ_MatchIntFromEntityName(entity, RE_BonusEndZone, 1);
-} 
+}

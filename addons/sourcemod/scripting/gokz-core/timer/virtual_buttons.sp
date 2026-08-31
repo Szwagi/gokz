@@ -5,37 +5,40 @@
 
 
 
+enum VirtualButtonKind
+{
+	VirtualButtonKind_Start,
+	VirtualButtonKind_End,
+	VIRTUALBUTTONKIND_COUNT,
+}
+
+enum struct VirtualButton
+{
+	VirtualButtonKind kind;
+	int course;
+	float origin[3];
+}
+
+static const int virtualButtonIndicatorColor[VIRTUALBUTTONKIND_COUNT][4] =
+{
+	{0, 255, 0, 255},
+	{255, 0, 0, 255},
+};
+
 static int beamSprite;
 static int haloSprite;
-static float lastUsePressTime[MAXPLAYERS + 1];
-static int lastTeleportTick[MAXPLAYERS + 1];
-static bool startedTimerLastTick[MAXPLAYERS + 1];
-static bool onlyNaturalButtonPressed[MAXPLAYERS + 1];
-static int startTimerButtonPressTick[MAXPLAYERS + 1];
-static bool hasEndedTimerSincePressingUse[MAXPLAYERS + 1];
-static bool hasTeleportedSincePressingUse[MAXPLAYERS + 1];
-static bool hasVirtualStartButton[MAXPLAYERS + 1];
-static bool hasVirtualEndButton[MAXPLAYERS + 1];
-static bool wasInEndZone[MAXPLAYERS + 1];
-static float virtualStartOrigin[MAXPLAYERS + 1][3];
-static float virtualEndOrigin[MAXPLAYERS + 1][3];
-static int virtualStartCourse[MAXPLAYERS + 1];
-static int virtualEndCourse[MAXPLAYERS + 1];
 static bool virtualButtonsLocked[MAXPLAYERS + 1];
+static bool prevTimerStarted[MAXPLAYERS + 1];
+static bool prevTimerFalseEnded[MAXPLAYERS + 1];
+static int lastTeleportTick[MAXPLAYERS + 1];
+static float lastUsePressTime[MAXPLAYERS + 1];
+static bool lastUseValid[MAXPLAYERS + 1];
+static int numVirtualButtons[MAXPLAYERS + 1];
+static VirtualButton virtualButtons[MAXPLAYERS + 1][GOKZ_MAX_COURSES*2];
 
 
 
 // =====[ PUBLIC ]=====
-
-bool GetHasVirtualStartButton(int client)
-{
-	return hasVirtualStartButton[client];
-}
-
-bool GetHasVirtualEndButton(int client)
-{
-	return hasVirtualEndButton[client];
-}
 
 bool ToggleVirtualButtonsLock(int client)
 {
@@ -43,58 +46,57 @@ bool ToggleVirtualButtonsLock(int client)
 	return virtualButtonsLocked[client];
 }
 
-void LockVirtualButtons(int client)
+void SetVirtualButton(int client, VirtualButtonKind kind, int course, const float[] origin)
 {
-	virtualButtonsLocked[client] = true;
+	if (!GOKZ_IsValidCourse(course)
+		|| (kind != VirtualButtonKind_Start && kind != VirtualButtonKind_End))
+	{
+		return;
+	}
+
+	int idx = 0;
+	for (; idx < numVirtualButtons[client]; idx++)
+	{
+		if (virtualButtons[client][idx].kind == kind && virtualButtons[client][idx].course == course)
+		{
+			virtualButtons[client][idx].origin[0] = origin[0];
+			virtualButtons[client][idx].origin[1] = origin[1];
+			virtualButtons[client][idx].origin[2] = origin[2];
+			return;
+		}
+	}
+
+	virtualButtons[client][idx].kind = kind;
+	virtualButtons[client][idx].course = course;
+	virtualButtons[client][idx].origin[0] = origin[0];
+	virtualButtons[client][idx].origin[1] = origin[1];
+	virtualButtons[client][idx].origin[2] = origin[2];
+	numVirtualButtons[client]++;
 }
 
-int GetVirtualButtonPosition(int client, float position[3], bool isStart)
+bool IsInsideVirtualStart(int client, int course)
 {
-	if (isStart && hasVirtualStartButton[client])
+	float origin[3];
+	Movement_GetOrigin(client, origin);
+
+	int mode = GOKZ_GetCoreOption(client, Option_Mode);
+	float range = gF_ModeVirtualButtonRanges[mode];
+	for (int i = 0; i < numVirtualButtons[client]; i++)
 	{
-		position = virtualStartOrigin[client];
-		return virtualStartCourse[client];
+		if (virtualButtons[client][i].kind == VirtualButtonKind_Start && virtualButtons[client][i].course == course)
+		{
+			float dX = origin[0] - virtualButtons[client][i].origin[0];
+			float dY = origin[1] - virtualButtons[client][i].origin[1];
+			float dZ = origin[2] - virtualButtons[client][i].origin[2];
+			float distSquared = dX*dX + dY*dY + dZ*dZ;
+			return distSquared <= range*range
+				&& CanReachButton(client, virtualButtons[client][i].origin);
+		}
 	}
-	else if (!isStart && hasVirtualEndButton[client])
-	{
-		position = virtualEndOrigin[client];
-		return virtualEndCourse[client];
-	}
-	
-	return -1;
+	return false;
 }
 
-void SetVirtualButtonPosition(int client, float position[3], int course, bool isStart)
-{
-	if (isStart)
-	{
-		virtualStartCourse[client] = course;
-		virtualStartOrigin[client] = position;
-		hasVirtualStartButton[client] = true;
-	}
-	else
-	{
-		virtualEndCourse[client] = course;
-		virtualEndOrigin[client] = position;
-		hasVirtualEndButton[client] = true;
-	}
-}
 
-void ResetVirtualButtonPosition(int client, bool isStart)
-{
-	if (isStart)
-	{
-		virtualStartCourse[client] = -1;
-		virtualStartOrigin[client] = {0.0, 0.0, 0.0};
-		hasVirtualStartButton[client] = false;
-	}
-	else
-	{
-		virtualEndCourse[client] = -1;
-		virtualEndOrigin[client] = {0.0, 0.0, 0.0};
-		hasVirtualEndButton[client] = false;
-	}
-}
 
 // =====[ EVENTS ]=====
 
@@ -104,26 +106,25 @@ void OnMapStart_VirtualButtons()
 	haloSprite = PrecacheModel("materials/sprites/glow01.vmt");
 }
 
-void OnClientPutInServer_VirtualButtons(int client)
+void OnClientConnected_VirtualButtons(int client)
 {
-	startedTimerLastTick[client] = false;
-	hasVirtualEndButton[client] = false;
-	hasVirtualStartButton[client] = false;
 	virtualButtonsLocked[client] = false;
-	onlyNaturalButtonPressed[client] = false;
-	wasInEndZone[client] = false;
-	startTimerButtonPressTick[client] = 0;
+	prevTimerStarted[client] = false;
+	prevTimerFalseEnded[client] = false;
+	lastTeleportTick[client] = 0;
+	lastUsePressTime[client] = 0.0;
+	lastUseValid[client] = false;
+	numVirtualButtons[client] = 0;
 }
 
 void OnStartButtonPress_VirtualButtons(int client, int course)
 {
-	if (!virtualButtonsLocked[client] &&
-		lastTeleportTick[client] + GOKZ_TIMER_START_NO_TELEPORT_TICKS < GetGameTickCount())
+	if (!virtualButtonsLocked[client]
+		&& lastTeleportTick[client] + GOKZ_TIMER_START_NO_TELEPORT_TICKS < GetGameTickCount())
 	{
-		Movement_GetOrigin(client, virtualStartOrigin[client]);
-		virtualStartCourse[client] = course;
-		hasVirtualStartButton[client] = true;
-		startTimerButtonPressTick[client] = GetGameTickCount();
+		float origin[3];
+		Movement_GetOrigin(client, origin);
+		SetVirtualButton(client, VirtualButtonKind_Start, course, origin);
 	}
 }
 
@@ -135,12 +136,12 @@ void OnEndButtonPress_VirtualButtons(int client, int course)
 		return;
 	}
 	
-	if (!virtualButtonsLocked[client] &&
-		lastTeleportTick[client] + GOKZ_TIMER_START_NO_TELEPORT_TICKS < GetGameTickCount())
+	if (!virtualButtonsLocked[client]
+		&& lastTeleportTick[client] + GOKZ_TIMER_START_NO_TELEPORT_TICKS < GetGameTickCount())
 	{
-		Movement_GetOrigin(client, virtualEndOrigin[client]);
-		virtualEndCourse[client] = course;
-		hasVirtualEndButton[client] = true;
+		float origin[3];
+		Movement_GetOrigin(client, origin);
+		SetVirtualButton(client, VirtualButtonKind_End, course, origin);
 	}
 }
 
@@ -152,7 +153,7 @@ void OnPlayerRunCmdPost_VirtualButtons(int client, int buttons, int cmdnum)
 
 void OnCountedTeleport_VirtualButtons(int client)
 {
-	hasTeleportedSincePressingUse[client] = true;
+	lastUseValid[client] = false;
 }
 
 void OnTeleport_DelayVirtualButtons(int client)
@@ -169,89 +170,87 @@ static void CheckForAndHandleUsage(int client, int buttons)
 	if (buttons & IN_USE && !(gI_OldButtons[client] & IN_USE))
 	{
 		lastUsePressTime[client] = GetGameTime();
-		hasEndedTimerSincePressingUse[client] = false;
-		hasTeleportedSincePressingUse[client] = false;
-		onlyNaturalButtonPressed[client] = startTimerButtonPressTick[client] == GetGameTickCount();
+		lastUseValid[client] = true;
 	}
 	
 	bool useCheck = PassesUseCheck(client);
-	
-	// Start button
-	if ((useCheck || GOKZ_GetCoreOption(client, Option_TimerButtonZoneType) == TimerButtonZoneType_BothZones)
-		&& GetHasVirtualStartButton(client) && InRangeOfVirtualStart(client) && CanReachVirtualStart(client))
+	bool startIsZone = GOKZ_GetCoreOption(client, Option_TimerButtonZoneType) == TimerButtonZoneType_BothZones;
+	bool endIsZone = GOKZ_GetCoreOption(client, Option_TimerButtonZoneType) != TimerButtonZoneType_BothButtons;
+
+	bool timerStarted = false;
+	bool timerEnded = false;
+	bool timerFalseEnded = false;
+
+	if (useCheck || startIsZone || endIsZone)
 	{
-		if (TimerStart(client, virtualStartCourse[client], .playSound = false))
+		float origin[3];
+		Movement_GetOrigin(client, origin);
+
+		int mode = GOKZ_GetCoreOption(client, Option_Mode);
+		float range = gF_ModeVirtualButtonRanges[mode];
+
+		for (int i = 0; i < numVirtualButtons[client]; i++)
 		{
-			startedTimerLastTick[client] = true;
-			OnVirtualStartButtonPress_Teleports(client);
+			float dX = origin[0] - virtualButtons[client][i].origin[0];
+			float dY = origin[1] - virtualButtons[client][i].origin[1];
+			float dZ = origin[2] - virtualButtons[client][i].origin[2];
+			float distSquared = dX*dX + dY*dY + dZ*dZ;
+			if (distSquared <= range*range
+				&& CanReachButton(client, virtualButtons[client][i].origin))
+			{
+				if (virtualButtons[client][i].kind == VirtualButtonKind_Start)
+				{
+					if ((useCheck || startIsZone)
+						&& TimerStart(client, virtualButtons[client][i].course, .playSound = false))
+					{
+						timerStarted = true;
+						OnVirtualStartButtonPress_Teleports(client);
+					}
+				}
+				else if (virtualButtons[client][i].kind == VirtualButtonKind_End)
+				{
+					if (useCheck || endIsZone)
+					{
+						timerEnded = TimerEnd(client, virtualButtons[client][i].course, .playSound = false);
+						timerFalseEnded = !timerEnded;
+
+						if (timerEnded)
+						{
+							lastUseValid[client] = false;
+							PlayTimerEndSound(client);
+						}
+					}
+				}
+			}
 		}
 	}
-	else if (startedTimerLastTick[client])
+
+	// Honestly everything about the timer sounds is and always was a disaster.
+	// They would be simpler if timer start/end was run *once* as the player leaves the virtual button.
+	// It's a bit late to change it now because it would offset the timer by 1 tick.
+	// This change would also let players recover a run if they accidentally restarted with TimerButtonZoneType_EndZone/TimerButtonZoneType_BothZones.
+	if (!timerStarted && prevTimerStarted[client])
 	{
-		// Without that check you get two sounds when pressing the natural timer button
-		if (!onlyNaturalButtonPressed[client])
-		{
-			PlayTimerStartSound(client);
-		}
-		onlyNaturalButtonPressed[client] = false;
-		startedTimerLastTick[client] = false;
+		PlayTimerStartSound(client);
 	}
-	
-	// End button
-	if ((useCheck || GOKZ_GetCoreOption(client, Option_TimerButtonZoneType) != TimerButtonZoneType_BothButtons)
-		&& GetHasVirtualEndButton(client) && InRangeOfVirtualEnd(client) && CanReachVirtualEnd(client))
+	if (timerFalseEnded && !prevTimerFalseEnded[client])
 	{
-		if (!wasInEndZone[client])
-		{
-			TimerEnd(client, virtualEndCourse[client]);
-			hasEndedTimerSincePressingUse[client] = true; // False end counts as well
-			wasInEndZone[client] = true;
-		}
+		// Internally this will not play if the timer recently ended.
+		PlayTimerFalseEndSound(client);
 	}
-	else
-	{
-		wasInEndZone[client] = false;
-	}
+	prevTimerStarted[client] = timerStarted;
+	prevTimerFalseEnded[client] = timerFalseEnded;
 }
 
 static bool PassesUseCheck(int client)
 {
 	if (GetGameTime() - lastUsePressTime[client] < GOKZ_VIRTUAL_BUTTON_USE_DETECTION_TIME + EPSILON
-		 && !hasEndedTimerSincePressingUse[client]
-		 && !hasTeleportedSincePressingUse[client])
+		&& lastUseValid[client])
 	{
 		return true;
 	}
 	
 	return false;
-}
-
-bool InRangeOfVirtualStart(int client)
-{
-	return InRangeOfButton(client, virtualStartOrigin[client]);
-}
-
-static bool InRangeOfVirtualEnd(int client)
-{
-	return InRangeOfButton(client, virtualEndOrigin[client]);
-}
-
-static bool InRangeOfButton(int client, const float buttonOrigin[3])
-{
-	float origin[3];
-	Movement_GetOrigin(client, origin);
-	float distanceToButton = GetVectorDistance(origin, buttonOrigin);
-	return distanceToButton <= gF_ModeVirtualButtonRanges[GOKZ_GetCoreOption(client, Option_Mode)];
-}
-
-bool CanReachVirtualStart(int client)
-{
-	return CanReachButton(client, virtualStartOrigin[client]);
-}
-
-static bool CanReachVirtualEnd(int client)
-{
-	return CanReachButton(client, virtualEndOrigin[client]);
 }
 
 static bool CanReachButton(int client, const float buttonOrigin[3])
@@ -275,19 +274,50 @@ static void UpdateIndicators(int client, int cmdnum)
 	{
 		return;
 	}
+
+	float origin[3];
+	Movement_GetOrigin(client, origin);
 	
-	if (hasVirtualStartButton[client])
+	int closest[2];
+	float closestDistSquared[2];
+	closest[0] = -1;
+	closest[1] = -1;
+	closestDistSquared[0] = 2048.0*2048.0;
+	closestDistSquared[1] = 2048.0*2048.0;
+
+	for (int i = 0; i < numVirtualButtons[client]; i++)
 	{
-		DrawIndicator(client, virtualStartOrigin[client], { 0, 255, 0, 255 } );
+		float dX = origin[0] - virtualButtons[client][i].origin[0];
+		float dY = origin[1] - virtualButtons[client][i].origin[1];
+		float dZ = origin[2] - virtualButtons[client][i].origin[2];
+		float distSquared = dX*dX + dY*dY + dZ*dZ;
+
+		if (distSquared < closestDistSquared[0])
+		{
+			closest[1] = closest[0];
+			closestDistSquared[1] = closestDistSquared[0];
+			closest[0] = i;
+			closestDistSquared[0] = distSquared;
+		}
+		else if (distSquared < closestDistSquared[1])
+		{
+			closest[1] = i;
+			closestDistSquared[1] = distSquared;
+		}
 	}
 	
-	if (hasVirtualEndButton[client])
+	if (closest[0] != -1)
 	{
-		DrawIndicator(client, virtualEndOrigin[client], { 255, 0, 0, 255 } );
+		DrawIndicator(client, virtualButtons[client][closest[0]]);
+	}
+
+	if (closest[1] != -1)
+	{
+		DrawIndicator(client, virtualButtons[client][closest[1]]);
 	}
 }
 
-static void DrawIndicator(int client, const float origin[3], const int colour[4])
+static void DrawIndicator(int client, const VirtualButton vb)
 {
 	float radius = gF_ModeVirtualButtonRanges[GOKZ_GetCoreOption(client, Option_Mode)];
 	if (radius <= EPSILON) // Don't draw circle of radius 0
@@ -298,9 +328,9 @@ static void DrawIndicator(int client, const float origin[3], const int colour[4]
 	float x, y, start[3], end[3];
 	
 	// Create the start position for the first part of the beam
-	start[0] = origin[0] + radius;
-	start[1] = origin[1];
-	start[2] = origin[2];
+	start[0] = vb.origin[0] + radius;
+	start[1] = vb.origin[1];
+	start[2] = vb.origin[2];
 	
 	for (int i = 1; i <= 31; i++) // Circle is broken into 31 segments
 	{
@@ -308,11 +338,11 @@ static void DrawIndicator(int client, const float origin[3], const int colour[4]
 		x = radius * Cosine(angle);
 		y = radius * Sine(angle);
 		
-		end[0] = origin[0] + x;
-		end[1] = origin[1] + y;
-		end[2] = origin[2];
+		end[0] = vb.origin[0] + x;
+		end[1] = vb.origin[1] + y;
+		end[2] = vb.origin[2];
 		
-		TE_SetupBeamPoints(start, end, beamSprite, haloSprite, 0, 0, 0.97, 0.2, 0.2, 0, 0.0, colour, 0);
+		TE_SetupBeamPoints(start, end, beamSprite, haloSprite, 0, 0, 0.97, 0.2, 0.2, 0, 0.0, virtualButtonIndicatorColor[vb.kind], 0);
 		TE_SendToClient(client);
 		
 		start[0] = end[0];
