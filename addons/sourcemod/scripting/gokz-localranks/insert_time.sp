@@ -63,15 +63,15 @@ static void TxnSuccess_InsertTime(Handle db, DataPack data, int numQueries, Hand
 		int rank = SQL_FetchInt(results[1], 0);
 		int maxRank = SQL_FetchInt(results[2], 0);
 
-		playRecordSound = playRecordSound || rank == 1;
-
 		if (nubPBTimeDiff < 0.0)
 		{
+			playRecordSound = playRecordSound || rank == 1;
+
 			if (nubPBTimeDiff == -INFINITY)
 			{
 				if (rank == 1)
 				{
-					GOKZ_PrintToChatAll(true, "{lime}%s {grey} set a new {yellow}LOCAL NUB RECORD", 
+					GOKZ_PrintToChatAll(true, "{lime}%s {grey}set a new {yellow}LOCAL NUB RECORD", 
 						alias);
 				}
 				else
@@ -84,7 +84,7 @@ static void TxnSuccess_InsertTime(Handle db, DataPack data, int numQueries, Hand
 			{
 				if (rank == 1)
 				{
-					GOKZ_PrintToChatAll(true, "{lime}%s {grey} set a new {yellow}LOCAL NUB RECORD {grey}({green}-%s{grey})", 
+					GOKZ_PrintToChatAll(true, "{lime}%s {grey}set a new {yellow}LOCAL NUB RECORD {grey}({green}-%s{grey})", 
 						alias, GOKZ_FormatTime(-nubPBTimeDiff));
 				}
 				else
@@ -101,10 +101,10 @@ static void TxnSuccess_InsertTime(Handle db, DataPack data, int numQueries, Hand
 		int rank = SQL_FetchInt(results[3], 0);
 		int maxRank = SQL_FetchInt(results[4], 0);
 
-		playRecordSound = playRecordSound || rank == 1;
-
 		if (proPBTimeDiff < 0.0)
 		{
+			playRecordSound = playRecordSound || rank == 1;
+
 			if (proPBTimeDiff == -INFINITY)
 			{
 				if (rank == 1)
