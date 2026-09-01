@@ -9,13 +9,9 @@
 #endif
 #define _gokz_ranks_included_
 
-forward void GOKZ_RK_PrintWRTimes(int client, const char[] mapName, int course, int mode);
 
-forward void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] mapName, int course, int mode);
 
-forward void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int course, int mode);
-
-forward void GOKZ_RK_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode);
+// =====[ TYPES ]=====
 
 methodmap CategoryList
 {
@@ -37,6 +33,18 @@ methodmap CategoryList
 	}
 }
 
+
+
+// =====[ FORWARDS ]=====
+
+forward void GOKZ_RK_PrintWRTimes(int client, const char[] mapName, int course, int mode);
+
+forward void GOKZ_RK_PrintPBTimes(int client, int steamAccountID, const char[] mapName, int course, int mode);
+
+forward void GOKZ_RK_PrintAverageTimes(int client, const char[] mapName, int course, int mode);
+
+forward void GOKZ_RK_PrintPBJumpstats(int client, int steamAccountID, int jumpType, int mode);
+
 forward void GOKZ_RK_GetMapTopCategories(CategoryList categories, int client, const char[] mapName, int course, int mode);
 
 forward void GOKZ_RK_OpenMapTopResultsMenu(const char[] category, int client, const char[] mapName, int course, int mode);
@@ -56,6 +64,10 @@ forward void GOKZ_RK_OpenRecentRecordsResultsMenu(const char[] category, int cli
 forward void GOKZ_RK_GetJumpStatsCategories(CategoryList categories, int client, int mode);
 
 forward void GOKZ_RK_OpenJumpStatsResultsMenu(const char[] category, int client, int steamAccountID, const char[] alias, int mode);
+
+
+
+// =====[ NATIVES ]=====
 
 native void GOKZ_RK_OpenPreviousMapTopMenu(int client);
 
@@ -81,3 +93,14 @@ public SharedPlugin __pl_gokz_ranks =
 	required = 0, 
 	#endif
 };
+
+#if !defined REQUIRE_PLUGIN
+public void __pl_gokz_ranks_SetNTVOptional()
+{
+	MarkNativeAsOptional("GOKZ_RK_OpenPreviousMapTopMenu");
+	MarkNativeAsOptional("GOKZ_RK_OpenPreviousJumpTopMenu");
+	MarkNativeAsOptional("GOKZ_RK_OpenPreviousPlayerTopMenu");
+	MarkNativeAsOptional("GOKZ_RK_OpenPreviousRecentRecordsMenu");
+	MarkNativeAsOptional("GOKZ_RK_OpenPreviousJumpStatsMenu");
+}
+#endif

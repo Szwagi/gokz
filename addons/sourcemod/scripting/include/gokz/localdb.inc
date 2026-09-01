@@ -37,47 +37,8 @@ enum
 
 // =====[ TYPES ]=====
 
-typeset GetVBPositionCallback
-{
-	function Action(int client, const float position[3], int course, bool isStart);
-};
-
-typeset GetStartPositionCallback
-{
-	function Action(int client, const float position[3], const float angles[3]);
-};
-
 typedef FindMapCourseSuccessCallback = function void(const char[] mapName, int course, any userData);
 typedef FindMapCourseFailedCallback = function void(const char[] mapSearch, int course, bool mapFound, const char[] mapName, any userData);
-
-
-
-// =====[ CONSTANTS ]=====
-
-stock char gC_DBOptionNames[DBOPTION_COUNT][] = 
-{
-	"GOKZ DB - Auto Load Setup"
-};
-
-stock char gC_DBOptionDescriptions[DBOPTION_COUNT][] = 
-{
-	"Automatically load timer setup on map start - 0 = Disabled, 1 = Enabled"
-}
-
-stock int gI_DBOptionDefaultValues[DBOPTION_COUNT] = 
-{
-	DBOption_Disabled
-};
-
-stock int gI_DBOptionCounts[DBOPTION_COUNT] = 
-{
-	DBOPTIONBOOL_COUNT
-};
-
-stock char gC_DBOptionPhrases[DBOPTION_COUNT][] = 
-{
-	"Options Menu - Auto Load Timer Setup"
-};
 
 
 
@@ -141,5 +102,6 @@ public void __pl_gokz_localdb_SetNTVOptional()
 {
 	MarkNativeAsOptional("GOKZ_DB_GetDatabase");
 	MarkNativeAsOptional("GOKZ_DB_GetDatabaseType");
+	MarkNativeAsOptional("GOKZ_DB_FindMapCourse");
 }
 #endif
