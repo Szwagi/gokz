@@ -20,6 +20,21 @@ enum ACReason:
 	ACREASON_COUNT
 };
 
+enum
+{
+	EnforcedCVar_Cheats = 0, 
+	EnforcedCVar_ClampUnsafeVelocities, 
+	EnforcedCVar_DropKnifeEnable, 
+	EnforcedCVar_AutoBunnyhopping, 
+	EnforcedCVar_MinUpdateRate,
+	EnforcedCVar_MaxUpdateRate,
+	EnforcedCVar_MinCmdRate,
+	EnforcedCVar_MaxCmdRate,
+	EnforcedCVar_ClientCmdrateDifference,
+	EnforcedCVar_Turbophysics,
+	ENFORCEDCVAR_COUNT
+};
+
 
 
 // =====[ CONSTANTS ]=====
@@ -29,11 +44,41 @@ enum ACReason:
 #define AC_MAX_BHOP_SAMPLES 30
 #define AC_BINDEXCEPTION_SAMPLES 5
 #define AC_LOG_PATH "logs/gokz-anticheat.log"
+#define AC_FPS_MAX_MIN_VALUE 120
+#define AC_MYAW_MAX_VALUE 0.3
 
 stock char gC_ACReasons[ACREASON_COUNT][] = 
 {
 	"BHop Macro",
 	"BHop Hack"
+};
+
+stock char gC_EnforcedCVars[ENFORCEDCVAR_COUNT][] = 
+{
+	"sv_cheats", 
+	"sv_clamp_unsafe_velocities", 
+	"mp_drop_knife_enable", 
+	"sv_autobunnyhopping",
+	"sv_minupdaterate",
+	"sv_maxupdaterate",
+	"sv_mincmdrate",
+	"sv_maxcmdrate",
+	"sv_client_cmdrate_difference",
+	"sv_turbophysics"
+};
+
+stock float gF_EnforcedCVarValues[ENFORCEDCVAR_COUNT] = 
+{
+	0.0, 
+	0.0, 
+	0.0, 
+	0.0,
+	128.0,
+	128.0,
+	128.0,
+	128.0,
+	0.0,
+	0.0
 };
 
 

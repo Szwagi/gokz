@@ -43,16 +43,13 @@ bool gB_InValidRun[MAXPLAYERS + 1];
 bool gB_GloballyVerified[MAXPLAYERS + 1];
 bool gB_EnforcerOnFreshMap;
 bool gB_JustLateLoaded;
-int gI_FPSMax[MAXPLAYERS + 1];
 bool gB_waitingForFPSKick[MAXPLAYERS + 1];
 bool gB_MapValidated;
 int gI_MapID;
 int gI_MapFileSize;
 int gI_MapTier;
 
-ConVar gCV_gokz_settings_enforcer;
 ConVar gCV_gokz_warn_for_non_global_map;
-ConVar gCV_EnforcedCVar[ENFORCEDCVAR_COUNT];
 
 #include "gokz-global/api.sp"
 #include "gokz-global/ban_player.sp"
@@ -124,105 +121,6 @@ public void OnLibraryAdded(const char[] name)
 public void OnLibraryRemoved(const char[] name)
 {
 	gB_GOKZLocalDB = gB_GOKZLocalDB && !StrEqual(name, "gokz-localdb");
-}
-
-Action IntegrityChecks(Handle timer)
-{
-	for (int client = 1; client <= MaxClients; client++)
-	{
-		if (IsValidClient(client) && !IsFakeClient(client))
-		{
-			QueryClientConVar(client, "fps_max", FPSCheck, client);
-			QueryClientConVar(client, "m_yaw", MYAWCheck, client);
-		}
-	}
-
-	for (int i = 0; i < BANNEDPLUGINCOMMAND_COUNT; i++)
-	{
-		if (CommandExists(gC_BannedPluginCommands[i]))
-		{
-			Handle bannedIterator = GetPluginIterator();
-			char pluginName[128]; 
-			bool foundPlugin = false;
-			while (MorePlugins(bannedIterator))
-			{
-				Handle bannedPlugin = ReadPlugin(bannedIterator);
-				GetPluginInfo(bannedPlugin, PlInfo_Name, pluginName, sizeof(pluginName));
-				if (StrEqual(pluginName, gC_BannedPlugins[i]))
-				{
-					char pluginPath[128];
-					GetPluginFilename(bannedPlugin, pluginPath, sizeof(pluginPath));
-					ServerCommand("sm plugins unload %s", pluginPath);
-					char disabledPath[256], enabledPath[256], pluginFile[4][128];
-					int subfolders = ExplodeString(pluginPath, "/", pluginFile, sizeof(pluginFile), sizeof(pluginFile[]));
-					BuildPath(Path_SM, disabledPath, sizeof(disabledPath), "plugins/disabled/%s", pluginFile[subfolders - 1]);
-					BuildPath(Path_SM, enabledPath, sizeof(enabledPath), "plugins/%s", pluginPath);
-					RenameFile(disabledPath, enabledPath);
-					LogError("[KZ] %s cannot be loaded at the same time as gokz-global. %s has been disabled.", pluginName, pluginName);
-					delete bannedPlugin;
-					foundPlugin = true;
-					break;
-				}
-				delete bannedPlugin;
-			}
-			if (!foundPlugin && gB_BannedCommandsCheck)
-			{
-				gB_BannedCommandsCheck = false;
-				LogError("You can't have a plugin which implements the %s command. Please disable it and reload the map.", gC_BannedPluginCommands[i]);
-			}
-			delete bannedIterator;
-		}
-	}
-	
-	return Plugin_Handled;
-}
-
-public void FPSCheck(QueryCookie cookie, int client, ConVarQueryResult result, const char[] cvarName, const char[] cvarValue, any value)
-{
-	if (IsValidClient(client) && !IsFakeClient(client))
-	{
-		gI_FPSMax[client] = StringToInt(cvarValue);
-		if (gI_FPSMax[client] > 0 && gI_FPSMax[client] < GL_FPS_MAX_MIN_VALUE)
-		{
-			if (!gB_waitingForFPSKick[client])
-			{
-				gB_waitingForFPSKick[client] = true;
-				CreateTimer(GL_FPS_MAX_KICK_TIMEOUT, FPSKickPlayer, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
-				GOKZ_PrintToChat(client, true, "%t", "Warn Player fps_max");
-				if (GOKZ_GetTimerRunning(client))
-				{
-					GOKZ_StopTimer(client, true);
-				}
-				else
-				{
-					GOKZ_EmitSoundToClient(client, GOKZ_SOUND_TIMER_STOP, _, "Timer Stop");
-				}
-			}
-		}
-		else
-		{
-			gB_waitingForFPSKick[client] = false;
-		}
-	}
-}
-
-public void MYAWCheck(QueryCookie cookie, int client, ConVarQueryResult result, const char[] cvarName, const char[] cvarValue, any value)
-{
-	if (IsValidClient(client) && !IsFakeClient(client) && StringToFloat(cvarValue) > GL_MYAW_MAX_VALUE)
-	{
-		KickClient(client, "%T", "Kick Player m_yaw", client);
-	}
-}
-
-Action FPSKickPlayer(Handle timer, int userid)
-{
-	int client = GetClientOfUserId(userid);
-	if (IsValidClient(client) && !IsFakeClient(client) && gB_waitingForFPSKick[client])
-	{
-		KickClient(client, "%T", "Kick Player fps_max", client);
-	}
-	
-	return Plugin_Handled;
 }
 
 
@@ -345,9 +243,6 @@ public void OnMapStart()
 	{
 		GlobalAPI_OnInitialized();
 	}
-	
-	// Setup a timer to monitor server/client integrity
-	CreateTimer(1.0, IntegrityChecks, INVALID_HANDLE, TIMER_FLAG_NO_MAPCHANGE | TIMER_REPEAT);
 }
 
 public void OnMapEnd()
@@ -392,7 +287,7 @@ public Action GOKZ_OnTimerNativeCalledExternally(Handle plugin, int client)
 
 bool GlobalsEnabled(int mode)
 {
-	return gB_APIKeyCheck && gB_BannedCommandsCheck && gCV_gokz_settings_enforcer.BoolValue && gB_EnforcerOnFreshMap && MapCheck() && gB_ModeCheck[mode];
+	return gB_APIKeyCheck && gB_BannedCommandsCheck && true && gB_EnforcerOnFreshMap && MapCheck() && gB_ModeCheck[mode];
 }
 
 bool MapCheck()
@@ -408,7 +303,7 @@ void PrintGlobalCheckToChat(int client)
 	GOKZ_PrintToChat(client, false, "%t", "Global Check", 
 		gB_APIKeyCheck ? "{green}✓" : "{darkred}X", 
 		gB_BannedCommandsCheck ? "{green}✓" : "{darkred}X",
-		gCV_gokz_settings_enforcer.BoolValue && gB_EnforcerOnFreshMap ? "{green}✓" : "{darkred}X", 
+		true && gB_EnforcerOnFreshMap ? "{green}✓" : "{darkred}X", 
 		MapCheck() ? "{green}✓" : "{darkred}X", 
 		gB_GloballyVerified[client] ? "{green}✓" : "{darkred}X");
 	
@@ -525,58 +420,10 @@ static void CreateConVars()
 	AutoExecConfig_SetFile("gokz-global", "sourcemod/gokz");
 	AutoExecConfig_SetCreateFile(true);
 	
-	gCV_gokz_settings_enforcer = AutoExecConfig_CreateConVar("gokz_settings_enforcer", "1", "Whether GOKZ enforces convars required for global records.", _, true, 0.0, true, 1.0);
 	gCV_gokz_warn_for_non_global_map = AutoExecConfig_CreateConVar("gokz_warn_for_non_global_map", "1", "Whether or not GOKZ should warn players if the global check does not pass.", _, true, 0.0, true, 1.0);
-	gCV_gokz_settings_enforcer.AddChangeHook(OnConVarChanged);
 	
 	AutoExecConfig_ExecuteFile();
 	AutoExecConfig_CleanFile();
-	
-	for (int i = 0; i < ENFORCEDCVAR_COUNT; i++)
-	{
-		gCV_EnforcedCVar[i] = FindConVar(gC_EnforcedCVars[i]);
-		gCV_EnforcedCVar[i].FloatValue = gF_EnforcedCVarValues[i];
-		gCV_EnforcedCVar[i].AddChangeHook(OnEnforcedConVarChanged);
-	}
-}
-
-public void OnConVarChanged(ConVar convar, const char[] oldValue, const char[] newValue)
-{
-	if (convar == gCV_gokz_settings_enforcer)
-	{
-		if (gCV_gokz_settings_enforcer.BoolValue)
-		{
-			for (int i = 0; i < ENFORCEDCVAR_COUNT; i++)
-			{
-				gCV_EnforcedCVar[i].FloatValue = gF_EnforcedCVarValues[i];
-			}
-		}
-		else
-		{
-			for (int client = 1; client <= MaxClients; client++)
-			{
-				gB_InValidRun[client] = false;
-			}
-			
-			// You have to change map before you can re-activate that
-			gB_EnforcerOnFreshMap = false;
-		}
-	}
-}
-
-public void OnEnforcedConVarChanged(ConVar convar, const char[] oldValue, const char[] newValue)
-{
-	if (gCV_gokz_settings_enforcer.BoolValue)
-	{
-		for (int i = 0; i < ENFORCEDCVAR_COUNT; i++)
-		{
-			if (convar == gCV_EnforcedCVar[i])
-			{
-				gCV_EnforcedCVar[i].FloatValue = gF_EnforcedCVarValues[i];
-				return;
-			}
-		}
-	}
 }
 
 static void SetupAPI()

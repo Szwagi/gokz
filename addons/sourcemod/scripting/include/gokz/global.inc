@@ -17,21 +17,6 @@
 
 enum
 {
-	EnforcedCVar_Cheats = 0, 
-	EnforcedCVar_ClampUnsafeVelocities, 
-	EnforcedCVar_DropKnifeEnable, 
-	EnforcedCVar_AutoBunnyhopping, 
-	EnforcedCVar_MinUpdateRate,
-	EnforcedCVar_MaxUpdateRate,
-	EnforcedCVar_MinCmdRate,
-	EnforcedCVar_MaxCmdRate,
-	EnforcedCVar_ClientCmdrateDifference,
-	EnforcedCVar_Turbophysics,
-	ENFORCEDCVAR_COUNT
-};
-
-enum
-{
 	BannedPluginCommand_Funcommands = 0,
 	BannedPluginCommand_Playercommands,
 	BANNEDPLUGINCOMMAND_COUNT
@@ -59,22 +44,6 @@ enum GlobalMode
 #define GL_SOUND_NEW_RECORD "gokz/holyshit.mp3"
 #define GL_FPS_MAX_CHECK_INTERVAL 1.0
 #define GL_FPS_MAX_KICK_TIMEOUT 10.0
-#define GL_FPS_MAX_MIN_VALUE 120
-#define GL_MYAW_MAX_VALUE 0.3
-
-stock char gC_EnforcedCVars[ENFORCEDCVAR_COUNT][] = 
-{
-	"sv_cheats", 
-	"sv_clamp_unsafe_velocities", 
-	"mp_drop_knife_enable", 
-	"sv_autobunnyhopping",
-	"sv_minupdaterate",
-	"sv_maxupdaterate",
-	"sv_mincmdrate",
-	"sv_maxcmdrate",
-	"sv_client_cmdrate_difference",
-	"sv_turbophysics"
-};
 
 stock char gC_BannedPluginCommands[BANNEDPLUGINCOMMAND_COUNT][] =
 {
@@ -86,20 +55,6 @@ stock char gC_BannedPlugins[BANNEDPLUGIN_COUNT][] =
 {
 	"Fun Commands",
 	"Player Commands"
-};
-
-stock float gF_EnforcedCVarValues[ENFORCEDCVAR_COUNT] = 
-{
-	0.0, 
-	0.0, 
-	0.0, 
-	0.0,
-	128.0,
-	128.0,
-	128.0,
-	128.0,
-	0.0,
-	0.0
 };
 
 
@@ -203,13 +158,6 @@ native bool GOKZ_GL_GetAPIKeyValid();
 native bool GOKZ_GL_GetPluginsValid();
 
 /**
- * Gets whether the setting enforcer is valid or not for global status.
- *
- * @return				True if the setting enforcer is valid, false otherwise.
- */
-native bool GOKZ_GL_GetSettingsEnforcerValid();
-
-/**
  * Gets whether the current map is valid or not for global status.
  *
  * @return				True if the map is valid, false otherwise or if there is no connection to the Global API.
@@ -305,7 +253,6 @@ public void __pl_gokz_global_SetNTVOptional()
 	MarkNativeAsOptional("GOKZ_GL_UpdatePoints");
 	MarkNativeAsOptional("GOKZ_GL_GetAPIKeyValid");
 	MarkNativeAsOptional("GOKZ_GL_GetPluginsValid");
-	MarkNativeAsOptional("GOKZ_GL_GetSettingsEnforcerValid");
 	MarkNativeAsOptional("GOKZ_GL_GetMapValid");
 	MarkNativeAsOptional("GOKZ_GL_GetPlayerValid");
 	MarkNativeAsOptional("GOKZ_GL_GetPoints");

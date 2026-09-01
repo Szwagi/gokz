@@ -32,6 +32,8 @@ bool gB_SourceBansPP;
 bool gB_SourceBans;
 bool gB_GOKZGlobal;
 
+bool gB_JustLateLoaded;
+
 Handle gH_DHooks_OnTeleport;
 
 int gI_CmdNum[MAXPLAYERS + 1];
@@ -61,6 +63,7 @@ ConVar gCV_sv_autobunnyhopping;
 #include "gokz-anticheat/api.sp"
 #include "gokz-anticheat/bhop_tracking.sp"
 #include "gokz-anticheat/commands.sp"
+#include "gokz-anticheat/settings_enforcer.sp"
 
 
 
@@ -70,6 +73,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max
 {
 	CreateNatives();
 	RegPluginLibrary("gokz-anticheat");
+	gB_JustLateLoaded = late;
 	return APLRes_Success;
 }
 
@@ -83,6 +87,11 @@ public void OnPluginStart()
 	CreateGlobalForwards();
 	HookEvents();
 	RegisterCommands();
+}
+
+public void OnMapStart()
+{
+	OnMapStart_SettingsEnforcer();
 }
 
 public void OnAllPluginsLoaded()
@@ -212,6 +221,8 @@ static void CreateConVars()
 		_, 
 		true, 
 		0.0);
+
+	CreateConVars_SettingsEnforcer();
 	
 	AutoExecConfig_ExecuteFile();
 	AutoExecConfig_CleanFile();
@@ -299,4 +310,4 @@ static void AutoBanClient(int client, int minutes, const char[] reason, const ch
 	{
 		BanClient(client, minutes, BANFLAG_AUTO, reason, kickMessage, "gokz-anticheat", 0);
 	}
-} 
+}

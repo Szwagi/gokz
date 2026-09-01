@@ -47,7 +47,6 @@ void CreateNatives()
 	CreateNative("GOKZ_GL_UpdatePoints", Native_UpdatePoints);
 	CreateNative("GOKZ_GL_GetAPIKeyValid", Native_GetAPIKeyValid);
 	CreateNative("GOKZ_GL_GetPluginsValid", Native_GetPluginsValid);
-	CreateNative("GOKZ_GL_GetSettingsEnforcerValid", Native_GetSettingsEnforcerValid);
 	CreateNative("GOKZ_GL_GetMapValid", Native_GetMapValid);
 	CreateNative("GOKZ_GL_GetPlayerValid", Native_GetPlayerValid);
 }
@@ -124,11 +123,6 @@ public int Native_GetAPIKeyValid(Handle plugin, int numParams)
 public int Native_GetPluginsValid(Handle plugin, int numParams)
 {
 	return view_as<int>(gB_BannedCommandsCheck);
-}
-
-public int Native_GetSettingsEnforcerValid(Handle plugin, int numParams)
-{
-	return view_as<int>(gCV_gokz_settings_enforcer.BoolValue && gB_EnforcerOnFreshMap);
 }
 
 public int Native_GetMapValid(Handle plugin, int numParams)

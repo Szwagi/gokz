@@ -21,6 +21,23 @@
 	}
 
 
+	// =====[ KICK MESSAGES ]=====
+	"Kick Player fps_max"
+	{
+		"#format"	"{1:d}"
+		"en"		"Please set your fps_max to more than {1} to continue playing on this server"
+		"chi"		"请将你的 fps_max 设置为 {1} 以上以继续在此服务器游玩"
+		"ru"		"Пожалуйста, поставьте значение fps_max выше {1} для продолжения игры на данном сервере"
+	}
+	"Kick Player m_yaw"
+	{
+		"#format"	"{1:f}"
+		"en"		"Your m_yaw value must be less or equal to {1} to play on this server"
+		"chi"		"你的 m_yaw 值必须小于或等于 {1} 才能在此服务器上游玩"
+		"ru"		"Ваше значение m_yaw должно быть меньше или равно {1} для игры на этом сервере."
+	}
+
+
 	// =====[ CHAT MESSAGES ]=====
 	"Anti-Cheat Warning"
 	{
@@ -35,7 +52,7 @@
 		"en"		"{lime}{1} {grey}has not bhopped enough for a bhop check."
 		"chi"		"{lime}{1} {grey}BHOP距离未通过BHOP检查."
 		"ru"		"{lime}{1} {grey}не хватает bhop для его проверки."
-		}
+	}
 	"Not Enough Bhops (Self)"
 	{
 		"en"		"{grey}You have not bhopped enough for a bhop check."
