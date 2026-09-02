@@ -5,20 +5,6 @@
 
 
 
-enum VirtualButtonKind
-{
-	VirtualButtonKind_Start,
-	VirtualButtonKind_End,
-	VIRTUALBUTTONKIND_COUNT,
-}
-
-enum struct VirtualButton
-{
-	VirtualButtonKind kind;
-	int course;
-	float origin[3];
-}
-
 static const int virtualButtonIndicatorColor[VIRTUALBUTTONKIND_COUNT][4] =
 {
 	{0, 255, 0, 255},
@@ -34,11 +20,24 @@ static int lastTeleportTick[MAXPLAYERS + 1];
 static float lastUsePressTime[MAXPLAYERS + 1];
 static bool lastUseValid[MAXPLAYERS + 1];
 static int numVirtualButtons[MAXPLAYERS + 1];
-static VirtualButton virtualButtons[MAXPLAYERS + 1][GOKZ_MAX_COURSES*2];
+static VirtualButton virtualButtons[MAXPLAYERS + 1][GOKZ_MAX_VIRTUAL_BUTTONS];
 
 
 
 // =====[ PUBLIC ]=====
+
+// This being here is weird but lets avoid an extra copy...
+int Native_GetVirtualButton(Handle plugin, int numParams)
+{
+	int client = GetNativeCell(1);
+	int index = GetNativeCell(2);
+	if (index >= numVirtualButtons[client])
+	{
+		return 0;
+	}
+	SetNativeArray(3, virtualButtons[client][index], sizeof(VirtualButton));
+	return 1;
+}
 
 bool ToggleVirtualButtonsLock(int client)
 {

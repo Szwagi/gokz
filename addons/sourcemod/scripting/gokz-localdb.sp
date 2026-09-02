@@ -31,6 +31,8 @@ char gC_CurrentMap[65];
 #include "gokz-localdb/create_tables.sp"
 #include "gokz-localdb/find_map_course.sp"
 #include "gokz-localdb/insert_map_and_course.sp"
+#include "gokz-localdb/select_timer_positions.sp"
+#include "gokz-localdb/upsert_timer_positions.sp"
 
 
 
@@ -61,6 +63,20 @@ public void OnMapStart()
 public void GOKZ_OnCourseRegistered(int course)
 {
 	OnCourseRegistered_InsertCourse(course);
+}
+
+
+
+// =====[ CLIENT EVENTS ]=====
+
+public void OnClientAuthorized(int client, const char[] auth)
+{
+	OnClientAuthorized_SelectTimerPositions(client);
+}
+
+public void OnClientDisconnect(int client)
+{
+	OnClientDisconnect_UpsertTimerPositions(client);
 }
 
 

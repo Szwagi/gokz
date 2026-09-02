@@ -42,6 +42,13 @@ enum StartPositionType:
 	STARTPOSITIONTYPE_COUNT
 };
 
+enum VirtualButtonKind:
+{
+	VirtualButtonKind_Start,
+	VirtualButtonKind_End,
+	VIRTUALBUTTONKIND_COUNT
+}
+
 enum CourseTimerType:
 {
 	CourseTimerType_None,
@@ -221,6 +228,7 @@ enum TriggerType
 #define GOKZ_CHECKPOINT_VERSION 2
 #define GOKZ_MAX_CHECKPOINTS 2048
 #define GOKZ_MAX_COURSES 100
+#define GOKZ_MAX_VIRTUAL_BUTTONS (GOKZ_MAX_COURSES*2)
 
 #define GOKZ_BHOP_NO_CHECKPOINT_TIME 0.15
 #define GOKZ_MULT_NO_CHECKPOINT_TIME 0.11
@@ -564,6 +572,15 @@ enum struct TimerButtonTrigger
 	int course;
 	bool isStartTimer;
 }
+
+enum struct VirtualButton
+{
+	VirtualButtonKind kind;
+	int course;
+	float origin[3];
+}
+
+
 
 // =====[ FORWARDS ]=====
 
@@ -1222,6 +1239,12 @@ native StartPositionType GOKZ_GetStartPositionType(int client);
  */
 native bool GOKZ_SetStartPositionToMapStart(int client, int course);
 
+// todo
+native void GOKZ_SetVirtualButton(int client, VirtualButtonKind kind, int course, const float[] origin);
+
+// todo
+native bool GOKZ_GetVirtualButton(int client, int index, any[] virtualButton);
+
 /**
  * Teleports a player to end.
  *
@@ -1837,6 +1860,8 @@ public void __pl_gokz_core_SetNTVOptional()
 	MarkNativeAsOptional("GOKZ_SetStartPosition");
 	MarkNativeAsOptional("GOKZ_GetStartPositionType");
 	MarkNativeAsOptional("GOKZ_SetStartPositionToMapStart");
+	MarkNativeAsOptional("GOKZ_SetVirtualButton");
+	MarkNativeAsOptional("GOKZ_GetVirtualButton");
 	MarkNativeAsOptional("GOKZ_TeleportToEnd");
 	MarkNativeAsOptional("GOKZ_MakeCheckpoint");
 	MarkNativeAsOptional("GOKZ_GetCanMakeCheckpoint");

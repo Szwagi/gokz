@@ -21,6 +21,8 @@ void CreateNatives()
 	CreateNative("GOKZ_TeleportToEnd", Native_TeleportToEnd);
 	CreateNative("GOKZ_GetStartPositionType", Native_GetStartPositionType);
 	CreateNative("GOKZ_SetStartPositionToMapStart", Native_SetStartPositionToMapStart);
+	CreateNative("GOKZ_SetVirtualButton", Native_SetVirtualButton);
+	CreateNative("GOKZ_GetVirtualButton", Native_GetVirtualButton);
 	CreateNative("GOKZ_MakeCheckpoint", Native_MakeCheckpoint);
 	CreateNative("GOKZ_GetCanMakeCheckpoint", Native_GetCanMakeCheckpoint);
 	CreateNative("GOKZ_TeleportToCheckpoint", Native_TeleportToCheckpoint);
@@ -253,6 +255,14 @@ public int Native_GetStartPositionType(Handle plugin, int numParams)
 public int Native_SetStartPositionToMapStart(Handle plugin, int numParams)
 {
 	return SetStartPositionToMapStart(GetNativeCell(1), GetNativeCell(2));
+}
+
+public int Native_SetVirtualButton(Handle plugin, int numParams)
+{
+	float origin[3];
+	GetNativeArray(4, origin, sizeof(origin));
+	SetVirtualButton(GetNativeCell(1), GetNativeCell(2), GetNativeCell(3), origin);
+	return 0;
 }
 
 public int Native_MakeCheckpoint(Handle plugin, int numParams)

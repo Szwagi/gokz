@@ -86,44 +86,45 @@ INSERT IGNORE INTO MapCourses (MapID, Course) \
 // =====[ VB POSITIONS ]=====
 
 char sqlite_vbpos_create[] = "\
-CREATE TABLE IF NOT EXISTS VBPosition ( \
+CREATE TABLE IF NOT EXISTS VBPosition2 ( \
 	SteamID32 INTEGER NOT NULL, \
-	MapID INTEGER NOT NULL, \
+	MapCourseID INTEGER NOT NULL, \
 	X REAL NOT NULL, \
 	Y REAL NOT NULL, \
 	Z REAL NOT NULL, \
-	Course INTEGER NOT NULL, \
-	IsStart INTEGER NOT NULL, \
-	CONSTRAINT PK_VBPosition PRIMARY KEY (SteamID32, MapID, IsStart), \
-    CONSTRAINT FK_VBPosition_SteamID32 FOREIGN KEY (SteamID32) REFERENCES Players(SteamID32), \
-    CONSTRAINT FK_VBPosition_MapID FOREIGN KEY (MapID) REFERENCES Maps(MapID) \
+	Kind INTEGER NOT NULL, \
+	CONSTRAINT PK_VBPosition2 PRIMARY KEY (SteamID32, MapCourseID, Kind), \
+    CONSTRAINT FK_VBPosition2_SteamID32 FOREIGN KEY (SteamID32) REFERENCES Players(SteamID32), \
+    CONSTRAINT FK_VBPosition2_MapCourseID FOREIGN KEY (MapCourseID) REFERENCES MapCourses(MapCourseID) \
     ON UPDATE CASCADE ON DELETE CASCADE)";
 
 char mysql_vbpos_create[] = "\
-CREATE TABLE IF NOT EXISTS VBPosition ( \
+CREATE TABLE IF NOT EXISTS VBPosition2 ( \
 	SteamID32 INTEGER UNSIGNED NOT NULL, \
-	MapID INTEGER UNSIGNED NOT NULL, \
+	MapCourseID INTEGER UNSIGNED NOT NULL, \
 	X REAL NOT NULL, \
 	Y REAL NOT NULL, \
 	Z REAL NOT NULL, \
-	Course INTEGER NOT NULL, \
-	IsStart INTEGER NOT NULL, \
-	CONSTRAINT PK_VBPosition PRIMARY KEY (SteamID32, MapID, IsStart), \
-    CONSTRAINT FK_VBPosition_SteamID32 FOREIGN KEY (SteamID32) REFERENCES Players(SteamID32), \
-    CONSTRAINT FK_VBPosition_MapID FOREIGN KEY (MapID) REFERENCES Maps(MapID) \
+	Kind INTEGER NOT NULL, \
+	CONSTRAINT PK_VBPosition2 PRIMARY KEY (SteamID32, MapCourseID, Kind), \
+    CONSTRAINT FK_VBPosition2_SteamID32 FOREIGN KEY (SteamID32) REFERENCES Players(SteamID32), \
+    CONSTRAINT FK_VBPosition2_MapCourseID FOREIGN KEY (MapCourseID) REFERENCES MapCourses(MapCourseID) \
     ON UPDATE CASCADE ON DELETE CASCADE)";
 
 char sql_vbpos_upsert[] = "\
-REPLACE INTO VBPosition (SteamID32, MapID, X, Y, Z, Course, IsStart) \
-	VALUES (%d, %d, %f, %f, %f, %d, %d)";
+REPLACE INTO VBPosition2 (SteamID32, MapCourseID, X, Y, Z, Kind) \
+    SELECT %d, mc.MapCourseID, %f, %f, %f, %d \
+    FROM MapCourses mc \
+    INNER JOIN Maps m ON m.MapID = mc.MapID \
+    WHERE m.Name = '%s' AND mc.Course = %d";
 
-char sql_vbpos_get[] = "\
-SELECT SteamID32, MapID, Course, IsStart, X, Y, Z \
-	FROM \
-		VBPosition \
-	WHERE \
-		SteamID32 = %d AND \
-		MapID = %d";
+char sql_vbpos_select[] = "\
+SELECT mc.Course, X, Y, Z, Kind \
+	FROM VBPosition2 vb \
+    INNER JOIN MapCourses mc ON mc.MapCourseID = vb.MapCourseID \
+    INNER JOIN Maps m ON m.MapID = mc.MapID \
+	WHERE SteamID32 = %d AND m.Name = '%s' \
+    ORDER BY mc.Course ASC";
 
 
 
