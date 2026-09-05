@@ -32,11 +32,9 @@ static void CachePBTimes(int client)
 	Transaction txn = SQL_CreateTransaction();
 	
 	FormatEx(query, sizeof(query), sql_getpbs, steamAccountID, gC_CurrentMap);
-	PrintToServer("%s", query);
 	txn.AddQuery(query);
 
 	FormatEx(query, sizeof(query), sql_getpbspro, steamAccountID, gC_CurrentMap);
-	PrintToServer("%s", query);
 	txn.AddQuery(query);
 	
 	SQL_ExecuteTransaction(gH_DB, txn, TxnSuccess_CachePBs, TxnFailure_Generic_DataPack, data, DBPrio_High);

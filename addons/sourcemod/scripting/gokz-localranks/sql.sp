@@ -1,13 +1,5 @@
 // =====[ MAPS ]=====
 
-char sqlite_maps_alter1[] = "\
-ALTER TABLE Maps \
-    ADD InRankedPool INTEGER NOT NULL DEFAULT '0'";
-
-char mysql_maps_alter1[] = "\
-ALTER TABLE Maps \
-    ADD InRankedPool TINYINT NOT NULL DEFAULT '0'";
-
 char sql_maps_insertranked[] = "\
 INSERT INTO Maps (InRankedPool, Name) \
     VALUES (%d, '%s')";

@@ -50,6 +50,10 @@ public void OnPluginStart()
 	LoadTranslations("gokz-localdb.phrases");
 	
 	CreateGlobalForwards();
+}
+
+public void OnAllPluginsLoaded()
+{
 	ConnectToDatabase();
 }
 

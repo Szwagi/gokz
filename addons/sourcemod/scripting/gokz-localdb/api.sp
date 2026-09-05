@@ -33,7 +33,7 @@ public int Native_GetDatabase(Handle plugin, int numParams)
 	{
 		return view_as<int>(gH_DB);
 	}
-	return view_as<int>(CloneHandle(gH_DB, plugin));
+	return view_as<int>(CloneHandle(gH_DB));
 }
 
 public int Native_GetDatabaseType(Handle plugin, int numParams)

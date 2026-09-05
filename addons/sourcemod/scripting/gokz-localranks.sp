@@ -83,12 +83,12 @@ public void OnPluginStart()
 	RegisterCommands();
 }
 
-public void OnAllPluginsLoaded()
+public void GOKZ_DB_OnDatabaseConnect(DatabaseType DBType)
 {
 	gH_DB = GOKZ_DB_GetDatabase();
 	g_DBType = GOKZ_DB_GetDatabaseType();
 
-	OnAllPluginsLoaded_CreateTables();
+	OnDatabaseConnect_CreateTables();
 }
 
 public void OnMapStart()
